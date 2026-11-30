@@ -57,10 +57,12 @@ function quoteCard(record) {
     const original = `${monthName(record.sourcePeriod)} ${record.sourcePeriod.slice(0, 4)}`;
     meta.append(element('span', 'quote-note', `Sezione originale: ${original}`));
   }
-  const source = element('a', '', record.issue ? 'Proposta' : 'Fonte');
-  source.href = record.source;
-  source.setAttribute('aria-label', record.issue ? `Proposta GitHub ${record.issue}` : `Fonte della citazione: ${record.text}`);
-  meta.append(source);
+  if (record.issue) {
+    const proposal = element('a', '', 'Proposta');
+    proposal.href = record.source;
+    proposal.setAttribute('aria-label', `Proposta GitHub ${record.issue}`);
+    meta.append(proposal);
+  }
   card.append(meta);
   return card;
 }
@@ -248,7 +250,6 @@ function galleryCard(record) {
     large.alt = record.collection === 'home' ? 'Illustrazione in evidenza' : 'Vignetta originale';
     get('image-transcript').textContent = record.transcript;
     get('image-transcript').hidden = !record.transcript;
-    get('image-source').href = record.source;
     get('image-dialog').showModal();
   });
   return card;
