@@ -2,6 +2,8 @@
 
 Archivio di citazioni con ricerca, raccolte mensili, reperti illustrati e proposte moderate. Il sito statico è disponibile su [GitHub Pages](https://lucamaio.github.io/faziocit/).
 
+La [home](https://lucamaio.github.io/faziocit/#archivio) cerca in tutto l’archivio. Le raccolte [2026](https://lucamaio.github.io/faziocit/2026.html) e [2025](https://lucamaio.github.io/faziocit/2025.html) hanno ciascuna ricerca e filtro per mese. Le illustrazioni sono nella [Galleria](https://lucamaio.github.io/faziocit/galleria.html).
+
 ## Proporre e approvare una citazione
 
 1. Dal sito, seleziona **Proponi una citazione**. Inserisci il testo, la data e gli eventuali dettagli.
@@ -26,9 +28,9 @@ Il campo `original` conserva la riga di partenza, comprese grafia, punteggiatura
 
 | Voce | Sezione originale | Data scritta |
 | --- | --- | --- |
-| [`cit-2026-031`](https://lucamaio.github.io/faziocit/#cit-2026-031) | Maggio 2026 | 11/05/2025 |
-| [`cit-2026-038`](https://lucamaio.github.io/faziocit/#cit-2026-038) | Maggio 2026 | 26/05/2025 |
-| [`cit-2026-098`](https://lucamaio.github.io/faziocit/#cit-2026-098) | Luglio 2026 | 16/06/2026 |
+| [`cit-2026-031`](https://lucamaio.github.io/faziocit/2025.html#cit-2026-031) | Maggio 2026 | 11/05/2025 |
+| [`cit-2026-038`](https://lucamaio.github.io/faziocit/2025.html#cit-2026-038) | Maggio 2026 | 26/05/2025 |
+| [`cit-2026-098`](https://lucamaio.github.io/faziocit/2026.html#cit-2026-098) | Luglio 2026 | 16/06/2026 |
 
 ## Sviluppo e pubblicazione
 

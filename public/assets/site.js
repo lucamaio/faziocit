@@ -14,6 +14,8 @@ const archiveStatus = get('archive-status');
 const archiveResults = get('archive-results');
 const gallerySearch = get('gallery-search');
 const clear = get('clear-filters');
+const pageYear = document.body.dataset.pageYear;
+const collections = get('collections');
 let records = [];
 let gallery = [];
 
@@ -65,16 +67,29 @@ function quoteCard(record) {
 
 function renderArchive() {
   const query = normalizeSearch(search.value);
-  const year = yearFilter.value;
+  const year = yearFilter?.value ?? '';
   const month = monthFilter.value;
   const filtered = Boolean(query || year || month);
-  const matches = records.filter((record) => {
-    const [quoteYear, quoteMonth] = (record.period ?? 'undated').split('-');
-    return (!year || year === quoteYear) && (!month || month === quoteMonth) && wordMatch(query, record.searchIndex);
-  });
+  const target = location.hash.slice(1);
+  const linkedQuote = collections && !filtered && records.some((record) => record.id === target);
 
   clear.hidden = !(search.value || year || month);
-  archiveStatus.textContent = filtered ? `${countQuotes(matches.length)} ${matches.length === 1 ? 'trovata' : 'trovate'}` : 'Dalle più recenti alle più lontane';
+  if (collections) {
+    collections.hidden = Boolean(filtered || linkedQuote);
+    if (!collections.hidden) {
+      archiveStatus.textContent = 'Scegli un anno o cerca in tutto l’archivio.';
+      archiveResults.replaceChildren();
+      return;
+    }
+  }
+
+  const matches = records.filter((record) => {
+    const [quoteYear, quoteMonth] = (record.period ?? 'undated').split('-');
+    return (!linkedQuote || record.id === target) && (!year || year === quoteYear) &&
+      (!month || month === quoteMonth) && wordMatch(query, record.searchIndex);
+  });
+
+  archiveStatus.textContent = filtered || linkedQuote ? `${countQuotes(matches.length)} ${matches.length === 1 ? 'trovata' : 'trovate'}` : 'Dalle più recenti alle più lontane';
   if (!matches.length) {
     archiveResults.replaceChildren(element('p', 'empty', 'Nessuna citazione corrisponde alla ricerca. Prova con un’altra parola o cambia i filtri.'));
     return;
@@ -90,15 +105,16 @@ function renderArchive() {
     periods.get(period).push(record);
   }
 
-  const target = location.hash.slice(1);
   let first = true;
   const fragment = document.createDocumentFragment();
   for (const [group, periods] of groups) {
-    const section = element('section', 'year-group');
-    const heading = element('h3', 'year-heading', group);
-    heading.id = group === 'Senza data' ? 'senza-data' : `anno-${group}`;
-    section.setAttribute('aria-labelledby', heading.id);
-    section.append(heading);
+    const section = element(pageYear ? 'div' : 'section', 'year-group');
+    if (!pageYear) {
+      const heading = element('h3', 'year-heading', group);
+      heading.id = group === 'Senza data' ? 'senza-data' : `anno-${group}`;
+      section.setAttribute('aria-labelledby', heading.id);
+      section.append(heading);
+    }
     for (const [period, entries] of periods) {
       const details = element('details', 'month');
       details.open = first || filtered || entries.some((record) => record.id === target);
@@ -117,7 +133,8 @@ function renderArchive() {
 
 function refreshMonths() {
   const previous = monthFilter.value;
-  const available = new Set(records.filter((row) => row.period && (!yearFilter.value || row.period.startsWith(yearFilter.value))).map((row) => row.period.slice(5)));
+  const year = yearFilter?.value;
+  const available = new Set(records.filter((row) => row.period && (!year || row.period.slice(0, 4) === year)).map((row) => row.period.slice(5)));
   monthFilter.replaceChildren(new Option('Tutti i mesi', ''));
   for (const value of [...available].sort()) {
     monthFilter.add(new Option(months[Number(value) - 1], value));
@@ -126,15 +143,38 @@ function refreshMonths() {
   if (available.has(previous)) monthFilter.value = previous;
 }
 
+function resetFilters() {
+  search.value = '';
+  if (yearFilter) yearFilter.value = '';
+  monthFilter.value = '';
+  refreshMonths();
+}
+
 function setupArchive(data) {
-  records = data.map((record) => ({
+  records = data.filter((record) => !pageYear || record.period?.slice(0, 4) === pageYear).map((record) => ({
     ...record,
     searchIndex: normalizeSearch([record.text, record.credit, record.note, record.date, record.original, record.feature?.text, labelDate(record)].filter(Boolean).join(' ')),
   })).sort((a, b) => (b.period ?? '').localeCompare(a.period ?? '') || (b.date ?? '').localeCompare(a.date ?? '') || a.id.localeCompare(b.id));
 
-  const years = new Set(records.filter((row) => row.period).map((row) => row.period.slice(0, 4)));
-  for (const year of years) yearFilter.add(new Option(year, year));
-  if (records.some((row) => !row.period)) yearFilter.add(new Option('Senza data', 'undated'));
+  if (yearFilter) {
+    const periods = new Map();
+    for (const record of records) {
+      const year = record.period?.slice(0, 4) ?? 'undated';
+      periods.set(year, (periods.get(year) ?? 0) + 1);
+    }
+    for (const year of periods.keys()) yearFilter.add(new Option(year === 'undated' ? 'Senza data' : year, year));
+    for (const count of collections.querySelectorAll('[data-collection-count]')) {
+      count.textContent = countQuotes(periods.get(count.dataset.collectionCount) ?? 0);
+    }
+    const undatedButton = get('show-undated');
+    undatedButton.hidden = !periods.has('undated');
+    undatedButton.addEventListener('click', () => {
+      yearFilter.value = 'undated';
+      yearFilter.focus();
+      refreshMonths();
+      renderArchive();
+    });
+  }
   get('archive-total').textContent = countQuotes(records.length);
   refreshMonths();
   renderArchive();
@@ -142,15 +182,13 @@ function setupArchive(data) {
 
   search.addEventListener('input', renderArchive);
   monthFilter.addEventListener('change', renderArchive);
-  yearFilter.addEventListener('change', () => {
+  yearFilter?.addEventListener('change', () => {
     refreshMonths();
     renderArchive();
   });
   clear.addEventListener('click', () => {
-    search.value = '';
-    yearFilter.value = '';
-    monthFilter.value = '';
-    refreshMonths();
+    resetFilters();
+    if (location.hash.startsWith('#cit-')) history.replaceState(null, '', '#archivio');
     renderArchive();
     search.focus();
   });
@@ -158,7 +196,13 @@ function setupArchive(data) {
 
 function followQuoteLink() {
   if (!location.hash.startsWith('#cit-')) return;
-  const quote = get(location.hash.slice(1));
+  const id = location.hash.slice(1);
+  let quote = get(id);
+  if (!quote && records.some((record) => record.id === id)) {
+    resetFilters();
+    renderArchive();
+    quote = get(id);
+  }
   if (!quote) return;
   quote.closest('details').open = true;
   quote.scrollIntoView();
@@ -243,19 +287,34 @@ proposalForm.addEventListener('submit', (event) => {
     formError.hidden = false;
   }
 });
-window.addEventListener('hashchange', followQuoteLink);
 
-Promise.all([loadJson('data/archive.json'), loadJson('data/community.json')]).then(([archive, community]) => {
-  setupArchive([...archive, ...community]);
-  setupFeatured();
-}).catch(() => {
-  archiveStatus.textContent = 'Impossibile caricare l’archivio. Ricarica la pagina per riprovare.';
-});
+if (search) {
+  const openLegacyGallery = () => {
+    if (!collections || location.hash !== '#galleria') return false;
+    location.replace('galleria.html');
+    return true;
+  };
+  window.addEventListener('hashchange', () => {
+    if (openLegacyGallery() || !records.length) return;
+    if (collections) renderArchive();
+    followQuoteLink();
+  });
+  if (!openLegacyGallery()) {
+    Promise.all([loadJson('data/archive.json'), loadJson('data/community.json')]).then(([archive, community]) => {
+      setupArchive([...archive, ...community]);
+      if (collections) setupFeatured();
+    }).catch(() => {
+      archiveStatus.textContent = 'Impossibile caricare l’archivio. Ricarica la pagina per riprovare.';
+    });
+  }
+}
 
-loadJson('data/gallery.json').then((items) => {
-  gallery = items.map((item) => ({ ...item, searchIndex: normalizeSearch(`${item.title} ${item.transcript}`) }));
-  renderGallery();
-  gallerySearch.addEventListener('input', renderGallery);
-}).catch(() => {
-  get('gallery-status').textContent = 'Impossibile caricare la galleria. Ricarica la pagina per riprovare.';
-});
+if (gallerySearch) {
+  loadJson('data/gallery.json').then((items) => {
+    gallery = items.map((item) => ({ ...item, searchIndex: normalizeSearch(`${item.title} ${item.transcript}`) }));
+    renderGallery();
+    gallerySearch.addEventListener('input', renderGallery);
+  }).catch(() => {
+    get('gallery-status').textContent = 'Impossibile caricare la galleria. Ricarica la pagina per riprovare.';
+  });
+}
