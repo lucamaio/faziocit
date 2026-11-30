@@ -152,6 +152,7 @@ form small { color: var(--muted); font-size: .84rem; font-weight: 500; }
 form input, form textarea { display: block; width: 100%; min-width: 0; margin-top: .3rem; border: 1px solid #d8ced6; padding: .55rem .62rem; border-radius: .48rem; background: #fff; color: var(--ink); font-weight: 450; }
 form textarea { resize: vertical; }
 .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: .65rem; }
+.form-row label { display: flex; flex-direction: column; justify-content: space-between; }
 .form-error { color: #a11b37; }
 .form-help { color: var(--muted); font-size: .87rem; }
 .image-dialog { width: min(100% - 1.6rem, 65rem); }

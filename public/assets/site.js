@@ -229,16 +229,18 @@ for (const button of document.querySelectorAll('[data-propose]')) {
 for (const button of document.querySelectorAll('[data-close]')) {
   button.addEventListener('click', () => get(button.dataset.close).close());
 }
-get('proposal-form').addEventListener('submit', (event) => {
+const proposalForm = get('proposal-form');
+const formError = get('form-error');
+proposalForm.addEventListener('input', () => { formError.hidden = true; });
+proposalForm.addEventListener('submit', (event) => {
   event.preventDefault();
-  const error = get('form-error');
-  error.hidden = true;
+  formError.hidden = true;
   try {
     const url = proposalUrl(Object.fromEntries(new FormData(event.currentTarget)));
     window.location.assign(url);
   } catch (problem) {
-    error.textContent = problem.message;
-    error.hidden = false;
+    formError.textContent = problem.message;
+    formError.hidden = false;
   }
 });
 window.addEventListener('hashchange', followQuoteLink);

@@ -29,7 +29,7 @@
         <div class="hero-copy">
           <p class="eyebrow">L’archivio delle citazioni</p>
           <h1 id="titolo">Fazio<em>Cit.</em></h1>
-          <p class="hero-description">Frasi memorabili, dialoghi improbabili e teorie rivoluzionarie. Tutto in ordine, dal primo all’ultimo mese.</p>
+          <p class="hero-description">Frasi memorabili, dialoghi improbabili e teorie rivoluzionarie, mese per mese.</p>
           <div class="hero-actions">
             <a class="button button-accent" href="#archivio">Esplora l’archivio</a>
             <a class="hero-link" href="#galleria">Guarda le vignette</a>
@@ -64,7 +64,7 @@
       <div class="filter-bar">
         <label class="search">
           <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="10.7" cy="10.7" r="6.3"/><path d="m16 16 4.3 4.3"/></svg>
-          <input id="quote-search" type="search" placeholder="Cerca una citazione, un nome o una parola…" aria-label="Cerca nell’archivio" autocomplete="off">
+          <input id="quote-search" type="search" placeholder="Cerca testo, nomi o date…" aria-label="Cerca nell’archivio" autocomplete="off">
         </label>
         <label class="select-field"><span class="visually-hidden">Filtra per anno</span><select id="year-filter"><option value="">Tutti gli anni</option></select></label>
         <label class="select-field"><span class="visually-hidden">Filtra per mese</span><select id="month-filter"><option value="">Tutti i mesi</option></select></label>
@@ -110,8 +110,8 @@
     <form id="proposal-form">
       <label>Testo della citazione <textarea name="text" required minlength="3" maxlength="500" rows="3" placeholder="Scrivi la frase esatta…"></textarea></label>
       <div class="form-row">
-        <label>Data <input name="date" type="date" required min="1900-01-01" max="9999-12-31"></label>
-        <label>Attribuzione <small>(facoltativa)</small><input name="credit" maxlength="60" placeholder="Es. FF"></label>
+        <label><span>Data</span><input name="date" type="date" required min="1900-01-01" max="9999-12-31"></label>
+        <label><span>Attribuzione <small>(facoltativa)</small></span><input name="credit" maxlength="60" placeholder="Es. FF"></label>
       </div>
       <label>Contesto <small>(facoltativo)</small><input name="note" maxlength="160" placeholder="Es. un riferimento per capire la battuta"></label>
       <p id="form-error" class="form-error" role="alert" hidden></p>
