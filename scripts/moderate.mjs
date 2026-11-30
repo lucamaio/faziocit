@@ -1,5 +1,5 @@
 import { readFileSync, writeFileSync } from 'node:fs';
-import { normalizeSearch, proposalTitle, readProposal, repository } from '../public/assets/proposal.mjs';
+import { normalizeSearch, proposalTitle, readProposal, repository } from '../public/assets/proposal.js';
 
 const defaultPublic = new URL('../public/', import.meta.url);
 

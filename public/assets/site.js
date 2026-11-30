@@ -1,4 +1,4 @@
-import { normalizeSearch, proposalUrl } from './proposal.mjs';
+import { normalizeSearch, proposalUrl } from './proposal.js';
 
 const get = (id) => document.getElementById(id);
 const months = Array.from({ length: 12 }, (_, index) => {

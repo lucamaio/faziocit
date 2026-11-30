@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
-import { validDate, cleanProposal, proposalTitle, proposalUrl, readProposal, repository } from '../public/assets/proposal.mjs';
+import { validDate, cleanProposal, proposalTitle, proposalUrl, readProposal, repository } from '../public/assets/proposal.js';
 import { applyProposal } from './moderate.mjs';
 
 const publicPath = new URL('../public/', import.meta.url);

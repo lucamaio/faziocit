@@ -5,7 +5,7 @@ Archivio di citazioni con ricerca, raccolte mensili, reperti illustrati e propos
 ## Proporre e approvare una citazione
 
 1. Dal sito, seleziona **Proponi una citazione**. Inserisci il testo, la data e gli eventuali dettagli.
-2. Seleziona **Continua su GitHub**. Accedi, se richiesto, e conferma l’invio della segnalazione pubblica. Conserva il blocco JSON generato dal modulo.
+2. Seleziona **Continua su GitHub**. Accedi, se richiesto, e conferma l’invio della segnalazione pubblica. Mantieni il titolo e il blocco JSON generati dal modulo.
 3. Chi gestisce il repository legge la proposta nelle [segnalazioni](https://github.com/lucamaio/faziocit/issues). Per approvarla, apre [Actions → Pubblica FazioCit](https://github.com/lucamaio/faziocit/actions/workflows/pages.yml), seleziona **Run workflow** sul ramo `main` e inserisce il numero della proposta. Per respingerla può chiuderla dalle segnalazioni.
 4. GitHub verifica la proposta, salva la citazione in `public/data/community.json`, pubblica l’archivio aggiornato e chiude la segnalazione. Un nuovo tentativo usa il numero della segnalazione per evitare duplicati.
 
