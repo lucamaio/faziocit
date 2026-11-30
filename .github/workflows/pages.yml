@@ -1,0 +1,97 @@
+name: Pubblica FazioCit
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      proposta:
+        description: Numero della proposta GitHub da approvare. Lascia vuoto per ripubblicare il sito.
+        type: string
+        required: false
+
+permissions: {}
+
+concurrency:
+  group: faziocit-pages
+  queue: max
+
+jobs:
+  approva:
+    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.proposta != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: read
+    outputs:
+      issue: ${{ steps.save.outputs.issue }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Verifica e salva la proposta
+        id: save
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ inputs.proposta }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$ISSUE_NUMBER" =~ ^[1-9][0-9]*$ ]]; then
+            echo 'Inserisci il numero della proposta senza il simbolo #.' >&2
+            exit 1
+          fi
+          proposal_file=$(mktemp)
+          gh api "repos/$GITHUB_REPOSITORY/issues/$ISSUE_NUMBER" > "$proposal_file"
+          node scripts/moderate.mjs "$proposal_file" "$ISSUE_NUMBER"
+          node scripts/check.mjs
+          if ! git diff --quiet -- public/data/community.json; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add public/data/community.json
+            git commit -m "Approva citazione #$ISSUE_NUMBER"
+            git push origin HEAD:main
+          fi
+          echo "issue=$ISSUE_NUMBER" >> "$GITHUB_OUTPUT"
+
+  prepara:
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && (needs.approva.result == 'success' || needs.approva.result == 'skipped') }}
+    needs: approva
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - run: node scripts/check.mjs
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+  pubblica:
+    if: ${{ !cancelled() && needs.prepara.result == 'success' }}
+    needs: prepara
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: pages
+
+  chiudi-proposta:
+    if: ${{ !cancelled() && needs.pubblica.result == 'success' && needs.approva.outputs.issue != '' }}
+    needs: [approva, pubblica]
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Chiudi la proposta pubblicata
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ needs.approva.outputs.issue }}
+        run: gh api --method PATCH "repos/$GITHUB_REPOSITORY/issues/$ISSUE_NUMBER" -f state=closed -f state_reason=completed --silent

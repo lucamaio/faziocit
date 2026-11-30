@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#19182a">
+  <meta name="description" content="Le citazioni, i dialoghi e le vignette di FazioCit. Cerca nell’archivio per data o proponi una nuova citazione.">
+  <title>FazioCit · Archivio delle citazioni</title>
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/site.css">
+  <script type="module" src="assets/site.js"></script>
+</head>
+<body>
+  <a class="skip" href="#archivio">Vai all’archivio</a>
+  <header class="top" id="inizio">
+    <div class="wrap top-inner">
+      <a class="brand" href="#inizio" aria-label="FazioCit, inizio"><span class="brand-mark" aria-hidden="true">“</span><span>Fazio<span class="brand-tail">Cit</span></span></a>
+      <nav class="nav" aria-label="Navigazione principale">
+        <a href="#archivio">Archivio</a>
+        <a href="#galleria">Galleria</a>
+      </nav>
+      <button class="button button-quiet" type="button" data-propose><span class="plus" aria-hidden="true">+</span><span>Proponi<span class="desktop-label"> una citazione</span></span></button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="titolo">
+      <div class="wrap hero-layout">
+        <div class="hero-copy">
+          <p class="eyebrow">L’archivio delle citazioni</p>
+          <h1 id="titolo">Fazio<em>Cit.</em></h1>
+          <p class="hero-description">Frasi memorabili, dialoghi improbabili e teorie rivoluzionarie. Tutto in ordine, dal primo all’ultimo mese.</p>
+          <div class="hero-actions">
+            <a class="button button-accent" href="#archivio">Esplora l’archivio</a>
+            <a class="hero-link" href="#galleria">Guarda le vignette</a>
+          </div>
+        </div>
+        <div class="spotlight" aria-label="Citazioni in evidenza">
+          <div class="spotlight-grain" aria-hidden="true"></div>
+          <div class="spotlight-content">
+            <span class="spotlight-label">In evidenza</span>
+            <div class="spotlight-text" aria-live="polite">
+              <span class="spotlight-mark" aria-hidden="true">“</span>
+              <blockquote id="featured-quote">Furnari può diventare come Las Vegas</blockquote>
+              <p id="featured-meta">FF · 3 luglio 2026</p>
+            </div>
+            <div class="spotlight-bottom">
+              <span class="spotlight-count" id="featured-count"></span>
+              <div class="spotlight-controls">
+                <button id="featured-prev" type="button" aria-label="Citazione precedente" disabled>‹</button>
+                <button id="featured-next" type="button" aria-label="Citazione successiva" disabled>›</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="archive wrap" id="archivio" aria-labelledby="archivio-titolo">
+      <div class="section-header">
+        <h2 id="archivio-titolo">Archivio</h2>
+        <p id="archive-total" class="archive-total"></p>
+      </div>
+      <div class="filter-bar">
+        <label class="search">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="10.7" cy="10.7" r="6.3"/><path d="m16 16 4.3 4.3"/></svg>
+          <input id="quote-search" type="search" placeholder="Cerca una citazione, un nome o una parola…" aria-label="Cerca nell’archivio" autocomplete="off">
+        </label>
+        <label class="select-field"><span class="visually-hidden">Filtra per anno</span><select id="year-filter"><option value="">Tutti gli anni</option></select></label>
+        <label class="select-field"><span class="visually-hidden">Filtra per mese</span><select id="month-filter"><option value="">Tutti i mesi</option></select></label>
+      </div>
+      <div class="results-bar">
+        <p id="archive-status" role="status">Caricamento delle citazioni…</p>
+        <button class="text-button" id="clear-filters" type="button" hidden>Azzera filtri</button>
+      </div>
+      <div id="archive-results"></div>
+      <noscript><p>Attiva JavaScript per usare la ricerca o <a href="data/archive.json">apri l’archivio completo</a>.</p></noscript>
+    </section>
+
+    <section class="gallery wrap" id="galleria" aria-labelledby="galleria-titolo">
+      <div class="section-header">
+        <div><h2 id="galleria-titolo">Galleria</h2><p>Le vignette dell’archivio originale.</p></div>
+        <label class="search gallery-search">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="10.7" cy="10.7" r="6.3"/><path d="m16 16 4.3 4.3"/></svg>
+          <input id="gallery-search" type="search" placeholder="Cerca nelle vignette…" aria-label="Cerca nelle vignette" autocomplete="off">
+        </label>
+      </div>
+      <p class="gallery-status" id="gallery-status" role="status">Caricamento delle vignette…</p>
+      <div id="gallery-results" class="gallery-grid"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <a class="brand" href="#inizio" aria-label="FazioCit, inizio"><span class="brand-mark" aria-hidden="true">“</span><span>Fazio<span class="brand-tail">Cit</span></span></a>
+      <div class="footer-links">
+        <a href="https://sites.google.com/view/faziocit/">Archivio originale</a>
+        <a href="https://github.com/lucamaio/faziocit">GitHub</a>
+        <button class="text-button" type="button" data-propose>Proponi una citazione</button>
+      </div>
+    </div>
+  </footer>
+
+  <dialog id="propose-dialog" aria-labelledby="propose-title">
+    <div class="dialog-header">
+      <h2 id="propose-title">Proponi una citazione</h2>
+      <button class="close-button" type="button" data-close="propose-dialog" aria-label="Chiudi">×</button>
+    </div>
+    <p class="dialog-description">Invia la proposta con il tuo account GitHub. Dopo l’approvazione comparirà nell’archivio pubblico.</p>
+    <form id="proposal-form">
+      <label>Testo della citazione <textarea name="text" required minlength="3" maxlength="500" rows="3" placeholder="Scrivi la frase esatta…"></textarea></label>
+      <div class="form-row">
+        <label>Data <input name="date" type="date" required min="1900-01-01" max="9999-12-31"></label>
+        <label>Attribuzione <small>(facoltativa)</small><input name="credit" maxlength="60" placeholder="Es. FF"></label>
+      </div>
+      <label>Contesto <small>(facoltativo)</small><input name="note" maxlength="160" placeholder="Es. un riferimento per capire la battuta"></label>
+      <p id="form-error" class="form-error" role="alert" hidden></p>
+      <button type="submit" class="button button-dark">Continua su GitHub</button>
+      <p class="form-help">La proposta sarà visibile nelle segnalazioni del repository. Conferma l’invio su GitHub.</p>
+    </form>
+  </dialog>
+
+  <dialog id="image-dialog" class="image-dialog" aria-labelledby="image-title">
+    <div class="dialog-header">
+      <h2 id="image-title"></h2>
+      <button class="close-button" type="button" data-close="image-dialog" aria-label="Chiudi">×</button>
+    </div>
+    <img id="gallery-image" alt="">
+    <p id="image-transcript"></p>
+    <a id="image-source">Vedi l’originale</a>
+  </dialog>
+</body>
+</html>

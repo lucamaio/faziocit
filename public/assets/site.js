@@ -1,0 +1,259 @@
+import { normalizeSearch, proposalUrl } from './proposal.mjs';
+
+const get = (id) => document.getElementById(id);
+const months = Array.from({ length: 12 }, (_, index) => {
+  const name = new Intl.DateTimeFormat('it-IT', { month: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2024, index, 1)));
+  return name.charAt(0).toUpperCase() + name.slice(1);
+});
+const fullDate = new Intl.DateTimeFormat('it-IT', { dateStyle: 'long', timeZone: 'UTC' });
+const featureOrder = ['home-03', 'home-01', 'home-02', 'home-04', 'home-05', 'home-06', 'home-07', 'home-08'];
+const search = get('quote-search');
+const yearFilter = get('year-filter');
+const monthFilter = get('month-filter');
+const archiveStatus = get('archive-status');
+const archiveResults = get('archive-results');
+const gallerySearch = get('gallery-search');
+const clear = get('clear-filters');
+let records = [];
+let gallery = [];
+
+function element(tag, className, value) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (value) node.textContent = value;
+  return node;
+}
+
+function monthName(period) {
+  return months[Number(period.slice(5)) - 1];
+}
+
+function labelDate(record) {
+  if (record.date) return fullDate.format(new Date(`${record.date}T00:00:00Z`));
+  return record.period ? `${monthName(record.period)} ${record.period.slice(0, 4)}` : 'Data non indicata';
+}
+
+function countQuotes(count) {
+  return `${count} ${count === 1 ? 'citazione' : 'citazioni'}`;
+}
+
+function wordMatch(query, index) {
+  return !query || query.split(' ').every((word) => index.includes(word));
+}
+
+function quoteCard(record) {
+  const card = element('article', 'quote-card');
+  card.id = record.id;
+  card.append(element('blockquote', '', record.text));
+  if (record.note) card.append(element('p', 'quote-note', record.note));
+  const meta = element('div', 'quote-meta');
+  if (record.credit) meta.append(element('span', '', record.credit));
+  const date = element(record.date ? 'time' : 'span', '', labelDate(record));
+  if (record.date) date.dateTime = record.date;
+  meta.append(date);
+  if (record.sourcePeriod && record.sourcePeriod !== record.period) {
+    const original = `${monthName(record.sourcePeriod)} ${record.sourcePeriod.slice(0, 4)}`;
+    meta.append(element('span', 'quote-note', `Sezione originale: ${original}`));
+  }
+  const source = element('a', '', record.issue ? 'Proposta' : 'Fonte');
+  source.href = record.source;
+  source.setAttribute('aria-label', record.issue ? `Proposta GitHub ${record.issue}` : `Fonte della citazione: ${record.text}`);
+  meta.append(source);
+  card.append(meta);
+  return card;
+}
+
+function renderArchive() {
+  const query = normalizeSearch(search.value);
+  const year = yearFilter.value;
+  const month = monthFilter.value;
+  const filtered = Boolean(query || year || month);
+  const matches = records.filter((record) => {
+    const [quoteYear, quoteMonth] = (record.period ?? 'undated').split('-');
+    return (!year || year === quoteYear) && (!month || month === quoteMonth) && wordMatch(query, record.searchIndex);
+  });
+
+  clear.hidden = !(search.value || year || month);
+  archiveStatus.textContent = filtered ? `${countQuotes(matches.length)} ${matches.length === 1 ? 'trovata' : 'trovate'}` : 'Dalle più recenti alle più lontane';
+  if (!matches.length) {
+    archiveResults.replaceChildren(element('p', 'empty', 'Nessuna citazione corrisponde alla ricerca. Prova con un’altra parola o cambia i filtri.'));
+    return;
+  }
+
+  const groups = new Map();
+  for (const record of matches) {
+    const yearKey = record.period?.slice(0, 4) ?? 'Senza data';
+    const period = record.period ?? 'undated';
+    if (!groups.has(yearKey)) groups.set(yearKey, new Map());
+    const periods = groups.get(yearKey);
+    if (!periods.has(period)) periods.set(period, []);
+    periods.get(period).push(record);
+  }
+
+  const target = location.hash.slice(1);
+  let first = true;
+  const fragment = document.createDocumentFragment();
+  for (const [group, periods] of groups) {
+    const section = element('section', 'year-group');
+    const heading = element('h3', 'year-heading', group);
+    heading.id = group === 'Senza data' ? 'senza-data' : `anno-${group}`;
+    section.setAttribute('aria-labelledby', heading.id);
+    section.append(heading);
+    for (const [period, entries] of periods) {
+      const details = element('details', 'month');
+      details.open = first || filtered || entries.some((record) => record.id === target);
+      first = false;
+      const summary = element('summary');
+      summary.append(element('span', 'month-title', period === 'undated' ? 'Citazioni senza data' : monthName(period)), element('span', 'month-count', countQuotes(entries.length)));
+      const grid = element('div', 'quote-grid');
+      grid.append(...entries.map(quoteCard));
+      details.append(summary, grid);
+      section.append(details);
+    }
+    fragment.append(section);
+  }
+  archiveResults.replaceChildren(fragment);
+}
+
+function refreshMonths() {
+  const previous = monthFilter.value;
+  const available = new Set(records.filter((row) => row.period && (!yearFilter.value || row.period.startsWith(yearFilter.value))).map((row) => row.period.slice(5)));
+  monthFilter.replaceChildren(new Option('Tutti i mesi', ''));
+  for (const value of [...available].sort()) {
+    monthFilter.add(new Option(months[Number(value) - 1], value));
+  }
+  monthFilter.disabled = !available.size;
+  if (available.has(previous)) monthFilter.value = previous;
+}
+
+function setupArchive(data) {
+  records = data.map((record) => ({
+    ...record,
+    searchIndex: normalizeSearch([record.text, record.credit, record.note, record.date, record.original, record.feature?.text, labelDate(record)].filter(Boolean).join(' ')),
+  })).sort((a, b) => (b.period ?? '').localeCompare(a.period ?? '') || (b.date ?? '').localeCompare(a.date ?? '') || a.id.localeCompare(b.id));
+
+  const years = new Set(records.filter((row) => row.period).map((row) => row.period.slice(0, 4)));
+  for (const year of years) yearFilter.add(new Option(year, year));
+  if (records.some((row) => !row.period)) yearFilter.add(new Option('Senza data', 'undated'));
+  get('archive-total').textContent = countQuotes(records.length);
+  refreshMonths();
+  renderArchive();
+  followQuoteLink();
+
+  search.addEventListener('input', renderArchive);
+  monthFilter.addEventListener('change', renderArchive);
+  yearFilter.addEventListener('change', () => {
+    refreshMonths();
+    renderArchive();
+  });
+  clear.addEventListener('click', () => {
+    search.value = '';
+    yearFilter.value = '';
+    monthFilter.value = '';
+    refreshMonths();
+    renderArchive();
+    search.focus();
+  });
+}
+
+function followQuoteLink() {
+  if (!location.hash.startsWith('#cit-')) return;
+  const quote = get(location.hash.slice(1));
+  if (!quote) return;
+  quote.closest('details').open = true;
+  quote.scrollIntoView();
+}
+
+function setupFeatured() {
+  const featured = featureOrder.map((key) => records.find((record) => record.feature?.image === key)).filter(Boolean);
+  if (!featured.length) return;
+  let current = 0;
+  function show() {
+    const record = featured[current];
+    get('featured-quote').textContent = record.feature.text;
+    get('featured-meta').textContent = [record.credit, labelDate(record)].filter(Boolean).join(' · ');
+    get('featured-count').textContent = `${current + 1} / ${featured.length}`;
+  }
+  for (const [button, change] of [[get('featured-prev'), -1], [get('featured-next'), 1]]) {
+    button.disabled = featured.length < 2;
+    button.addEventListener('click', () => {
+      current = (current + change + featured.length) % featured.length;
+      show();
+    });
+  }
+  show();
+}
+
+function galleryCard(record) {
+  const card = element('button', 'gallery-card');
+  card.type = 'button';
+  const thumb = element('span', 'gallery-thumb');
+  const img = element('img');
+  img.alt = '';
+  img.src = `assets/gallery/${record.id}.webp`;
+  img.loading = 'lazy';
+  img.decoding = 'async';
+  img.width = record.width;
+  img.height = record.height;
+  thumb.append(img);
+  card.append(thumb, element('span', 'gallery-caption', record.title));
+  card.addEventListener('click', () => {
+    get('image-title').textContent = record.title;
+    const large = get('gallery-image');
+    large.src = img.src;
+    large.alt = record.collection === 'home' ? 'Illustrazione in evidenza' : 'Vignetta originale';
+    get('image-transcript').textContent = record.transcript;
+    get('image-transcript').hidden = !record.transcript;
+    get('image-source').href = record.source;
+    get('image-dialog').showModal();
+  });
+  return card;
+}
+
+function renderGallery() {
+  const query = normalizeSearch(gallerySearch.value);
+  const matches = gallery.filter((item) => wordMatch(query, item.searchIndex));
+  get('gallery-status').textContent = `${matches.length} ${matches.length === 1 ? 'illustrazione' : 'illustrazioni'}`;
+  get('gallery-results').replaceChildren(...(matches.length ? matches.map(galleryCard) : [element('p', 'empty', 'Nessuna vignetta corrisponde alla ricerca.')]));
+}
+
+async function loadJson(url) {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`Risorsa non disponibile (${response.status})`);
+  return response.json();
+}
+
+for (const button of document.querySelectorAll('[data-propose]')) {
+  button.addEventListener('click', () => get('propose-dialog').showModal());
+}
+for (const button of document.querySelectorAll('[data-close]')) {
+  button.addEventListener('click', () => get(button.dataset.close).close());
+}
+get('proposal-form').addEventListener('submit', (event) => {
+  event.preventDefault();
+  const error = get('form-error');
+  error.hidden = true;
+  try {
+    const url = proposalUrl(Object.fromEntries(new FormData(event.currentTarget)));
+    window.location.assign(url);
+  } catch (problem) {
+    error.textContent = problem.message;
+    error.hidden = false;
+  }
+});
+window.addEventListener('hashchange', followQuoteLink);
+
+Promise.all([loadJson('data/archive.json'), loadJson('data/community.json')]).then(([archive, community]) => {
+  setupArchive([...archive, ...community]);
+  setupFeatured();
+}).catch(() => {
+  archiveStatus.textContent = 'Impossibile caricare l’archivio. Ricarica la pagina per riprovare.';
+});
+
+loadJson('data/gallery.json').then((items) => {
+  gallery = items.map((item) => ({ ...item, searchIndex: normalizeSearch(`${item.title} ${item.transcript}`) }));
+  renderGallery();
+  gallerySearch.addEventListener('input', renderGallery);
+}).catch(() => {
+  get('gallery-status').textContent = 'Impossibile caricare la galleria. Ricarica la pagina per riprovare.';
+});
