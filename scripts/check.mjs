@@ -69,3 +69,33 @@ assert.throws(() => applyProposal({ ...issue, state: 'closed' }, 100, archive, [
 assert.throws(() => applyProposal({ ...issue, pull_request: {} }, 100, archive, []));
 assert.throws(() => applyProposal(issue, 100, [approved.community[0]], []), /già nell’archivio/);
 console.log(`Archivio verificato: ${archive.length} citazioni storiche, ${community.length} approvate, ${gallery.length} immagini.`);
+
+
+// Wrapped: anni effettivi, voti, fallback, parità, conteggi e anno senza citazioni.
+const { buildWrapped } = await import('../public/assets/wrapped-data.js');
+const fixture = [
+  { id: 'a', text: 'Prima', period: '2027-01' },
+  { id: 'b', text: 'Seconda', period: '2027-02' },
+  { id: 'c', text: 'Terza', period: '2027-02' },
+  { id: 'd', text: 'Altra', period: '2026-01' },
+  { id: 'e', text: 'Senza data', period: null }
+];
+const wrapped = buildWrapped(fixture, 2027, {'citazione:a': 2, 'citazione:b': 2, 'citazione:c': -1, 'citazione:d': 99});
+assert.equal(wrapped.total, 3);
+assert.equal(wrapped.activeMonths, 2);
+assert.equal(wrapped.monthly[1], 2);
+assert.equal(wrapped.totalVotes, 4);
+assert.deepEqual(wrapped.selected.map(s => s.record.id), ['a','b','c']);
+assert.deepEqual(wrapped.selected.map(s => s.kind), ['voted','voted','archive']);
+assert.equal(buildWrapped(fixture, 2028, {}).selected.length, 0);
+assert.equal(buildWrapped(fixture, 2027, null).countsAvailable, false);
+for (const year of ['2025','2026','2027']) {
+  const result = buildWrapped(combined, year, {});
+  assert.equal(result.total, combined.filter(r=>r.period?.slice(0,4)===year).length);
+  assert.equal(result.monthly.reduce((sum,n)=>sum+n,0),result.total);
+  assert.equal(result.selected.length,Math.min(5,result.total));
+  assert.equal(new Set(result.selected.map(s=>s.record.id)).size,result.selected.length);
+}
+assert.equal(buildWrapped(combined, 2025, {}).selected[0].kind,'editorial');
+assert.equal(cleanProposal({text:'Citazione di prova',date:'2027-01-01',credit:'',note:''}).date,'2027-01-01');
+console.log('FazioCit Wrapped verificato.');

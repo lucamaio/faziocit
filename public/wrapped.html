@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#2a0d13">
+  <meta name="description" content="Rivivi le migliori citazioni di ogni anno con FazioCit Wrapped.">
+  <title>Wrapped · FazioCit</title>
+  <link rel="icon" href="assets/icon.svg?v=3" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/site.css?v=8">
+  <script type="module" src="assets/site.js?v=8"></script>
+  <script type="module" src="assets/wrapped.js?v=1"></script>
+</head>
+<body>
+  <a class="skip" href="#wrapped-main">Vai al contenuto</a>
+  <header class="top" id="inizio">
+    <div class="wrap top-inner">
+      <a class="brand" href="./" aria-label="FazioCit, inizio"><span class="brand-mark" aria-hidden="true">“</span><span>Fazio<span class="brand-tail">Cit</span></span></a>
+      <nav class="nav" aria-label="Navigazione principale">
+        <a href="./#archivio">Archivio</a>
+        <a href="2027.html">2027</a>
+        <a href="2026.html">2026</a>
+        <a href="2025.html">2025</a>
+        <a href="galleria.html">Galleria</a>
+        <a class="nav-wrapped" href="wrapped.html" aria-current="page">Wrapped</a>
+        <a href="canzoni.html">Canzoni</a>
+      </nav>
+      <button class="button button-quiet" type="button" data-propose><span class="plus" aria-hidden="true">+</span><span>Proponi<span class="desktop-label"> una citazione</span></span></button>
+    </div>
+  </header>
+  <main class="wrap wrapped-main" id="wrapped-main">
+    <div class="wrapped-intro">
+      <div><p class="wrapped-kicker">FazioCit / Year in quotes</p><h1>Wrapped<span>.</span></h1><p>Le battute che hanno fatto la storia, un anno alla volta.</p></div>
+      <label class="wrapped-year">Scegli l’anno <select id="wrapped-year" disabled><option>Caricamento…</option></select></label>
+    </div>
+    <p id="wrapped-status" role="status">Caricamento del riepilogo…</p>
+    <section id="wrapped-player" class="wrapped-player" aria-label="Riepilogo annuale" hidden>
+      <div id="wrapped-progress" class="wrapped-progress" aria-hidden="true"></div>
+      <article id="wrapped-slide" class="wrapped-slide" aria-live="polite" aria-atomic="true"></article>
+      <div class="wrapped-controls">
+        <button id="wrapped-prev" type="button" class="button button-quiet" aria-label="Schermata precedente">← Indietro</button>
+        <span id="wrapped-position"></span>
+        <button id="wrapped-next" type="button" class="button button-quiet" aria-label="Schermata successiva">Avanti →</button>
+      </div>
+    </section>
+    <div class="wrapped-bottom">
+      <p id="wrapped-method">Le citazioni con voti vengono ordinate per numero di voti pubblici; le restanti sono una selezione editoriale o una scelta dall’archivio. I riepiloghi si aggiornano con le nuove citazioni e i voti.</p>
+      <button id="wrapped-share" type="button" class="button button-dark" disabled>Condividi l’anno</button>
+    </div>
+    <p id="wrapped-share-status" role="status"></p>
+    <noscript><p>Attiva JavaScript per esplorare il riepilogo.</p></noscript>
+  </main>
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <a class="brand" href="./" aria-label="FazioCit, inizio"><span class="brand-mark" aria-hidden="true">“</span><span>Fazio<span class="brand-tail">Cit</span></span></a>
+      <div class="footer-links">
+        <a href="https://github.com/lucamaio/faziocit">GitHub</a>
+        <button class="text-button" type="button" data-propose>Proponi una citazione</button>
+      </div>
+    </div>
+  </footer>
+  <dialog id="propose-dialog" aria-labelledby="propose-title">
+    <div class="dialog-header">
+      <h2 id="propose-title">Proponi una citazione</h2>
+      <button class="close-button" type="button" data-close="propose-dialog" aria-label="Chiudi">×</button>
+    </div>
+    <p class="dialog-description">Invia con GitHub. Le citazioni inviate dall’account proprietario vengono pubblicate automaticamente. Le altre proposte attendono approvazione.</p>
+    <form id="proposal-form">
+      <label>Testo della citazione <textarea name="text" required minlength="3" maxlength="500" rows="3" placeholder="Scrivi la frase esatta…"></textarea></label>
+      <div class="form-row">
+        <label><span>Data</span><input name="date" type="date" required min="1900-01-01" max="9999-12-31"></label>
+        <label><span>Attribuzione <small>(facoltativa)</small></span><input name="credit" maxlength="60" placeholder="Es. FF"></label>
+      </div>
+      <label>Contesto <small>(facoltativo)</small><input name="note" maxlength="160" placeholder="Es. un riferimento per capire la battuta"></label>
+      <p id="form-error" class="form-error" role="alert" hidden></p>
+      <button type="submit" class="button button-dark">Continua su GitHub</button>
+      <p class="form-help">Su GitHub seleziona <strong>Create</strong> per confermare l’invio. La segnalazione è pubblica.</p>
+    </form>
+  </dialog>
+</body>
+</html>

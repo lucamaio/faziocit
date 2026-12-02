@@ -4,6 +4,10 @@ Archivio di citazioni con ricerca, raccolte mensili, reperti illustrati e propos
 
 La [home](https://lucamaio.github.io/faziocit/#archivio) cerca in tutto l’archivio. Le raccolte [2026](https://lucamaio.github.io/faziocit/2026.html) e [2025](https://lucamaio.github.io/faziocit/2025.html) hanno ciascuna ricerca e filtro per mese. Le immagini sono nella [Galleria](https://lucamaio.github.io/faziocit/galleria.html) e i brani nella pagina [Canzoni](https://lucamaio.github.io/faziocit/canzoni.html).
 
+## FazioCit Wrapped
+
+Il [Wrapped](https://lucamaio.github.io/faziocit/wrapped.html) presenta un riepilogo interattivo per anno, con conteggi reali, mesi più ricchi e fino a cinque citazioni. Le citazioni con voti pubblici positivi hanno precedenza (ordine decrescente, ID come spareggio); le altre sono una selezione editoriale configurata in `public/assets/wrapped-data.js` o, se non disponibile, una selezione dall’archivio distribuita per mese. Le categorie sono esplicitate. Nessun voto viene inventato se il servizio è irraggiungibile. I riepiloghi si aggiornano con l’archivio e i voti. Il [2027](https://lucamaio.github.io/faziocit/2027.html) è disponibile da subito, anche senza citazioni, con i dodici mesi e il modulo di proposta dedicato all’anno. Puoi condividere un riepilogo tramite `wrapped.html?anno=2026`.
+
 ## Proporre e approvare una citazione
 
 1. Dal sito, seleziona **Proponi una citazione**. Inserisci il testo, la data e gli eventuali dettagli.

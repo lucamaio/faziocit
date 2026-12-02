@@ -124,7 +124,9 @@ function renderArchive() {
   archiveStatus.textContent = filtered || linkedQuote ? `${countQuotes(matches.length)} ${matches.length === 1 ? 'trovata' : 'trovate'}` :
     ranked ? 'Citazioni ordinate per voti all’interno di ogni mese' : 'Dalle più recenti alle più lontane';
   if (!matches.length) {
-    archiveResults.replaceChildren(element('p', 'empty', 'Nessuna citazione corrisponde alla ricerca. Prova con un’altra parola o cambia i filtri.'));
+    const selectedYear = pageYear || year;
+    const emptyYear = selectedYear && !records.some(r => r.period?.slice(0,4) === selectedYear);
+    archiveResults.replaceChildren(element('p', 'empty', emptyYear ? `Non ci sono ancora citazioni per il ${selectedYear}. Proponi la prima!` : 'Nessuna citazione corrisponde alla ricerca. Prova con un’altra parola o cambia i filtri.'));
     return;
   }
 
@@ -169,6 +171,7 @@ function refreshMonths() {
   const previous = monthFilter.value;
   const year = yearFilter?.value;
   const available = new Set(records.filter((row) => row.period && (!year || row.period.slice(0, 4) === year)).map((row) => row.period.slice(5)));
+  if ((pageYear || year) === '2027') for (let i=1;i<=12;i++) available.add(String(i).padStart(2,'0'));
   monthFilter.replaceChildren(new Option('Tutti i mesi', ''));
   for (const value of [...available].sort()) {
     monthFilter.add(new Option(months[Number(value) - 1], value));
@@ -196,7 +199,8 @@ function setupArchive(data) {
       const year = record.period?.slice(0, 4) ?? 'undated';
       periods.set(year, (periods.get(year) ?? 0) + 1);
     }
-    for (const year of periods.keys()) yearFilter.add(new Option(year === 'undated' ? 'Senza data' : year, year));
+    for (const year of ['2025', '2026', '2027']) if (!periods.has(year)) periods.set(year, 0);
+    for (const year of [...periods.keys()].sort((a,b) => a === 'undated' ? 1 : b === 'undated' ? -1 : b.localeCompare(a))) yearFilter.add(new Option(year === 'undated' ? 'Senza data' : year, year));
     for (const count of collections.querySelectorAll('[data-collection-count]')) {
       count.textContent = countQuotes(periods.get(count.dataset.collectionCount) ?? 0);
     }
