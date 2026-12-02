@@ -4,13 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#2a0d13">
-  <meta name="description" content="Ogni anno, un nuovo capitolo di FazioCit.">
+  <meta name="description" content="Una biblioteca di annate. Ogni volume racconta le sue parole, i suoi mesi e i suoi momenti memorabili.">
   <title>Anni · FazioCit</title>
   <link rel="icon" href="assets/icon.svg?v=3" type="image/svg+xml">
   <link rel="stylesheet" href="assets/site.css?v=13">
-  <script type="module" src="assets/site.js?v=15"></script>
+  <script type="module" src="assets/site.js?v=16"></script>
+  <link rel="stylesheet" href="assets/editorial.css?v=1">
 </head>
-<body data-years-page="true">
+<body data-years-page="true" data-edition="anni">
   <a class="skip" href="#contenuto">Vai al contenuto</a>
   <header class="top" id="inizio">
     <div class="wrap top-inner">
@@ -41,14 +42,14 @@
           <article class="year-tile"><p class="year-tile-kicker">Archivio / 2026</p><h3>2026</h3><div class="year-tile-actions"><a class="button button-dark" href="2026.html">Apri raccolta ↗</a><a class="text-button" href="wrapped.html?anno=2026">Wrapped ↗</a></div></article>
           <article class="year-tile"><p class="year-tile-kicker">Archivio / 2027</p><h3>2027</h3><div class="year-tile-actions"><a class="button button-dark" href="2027.html">Apri raccolta ↗</a><a class="text-button" href="wrapped.html?anno=2027">Wrapped ↗</a></div></article>
         </div>
- <p class="years-undated" id="years-undated" hidden><a href="cerca.html?anno=undated">Esplora anche le citazioni senza data ↗</a></p>
+ <section class="year-comparison" aria-labelledby="compare-title"><div class="editorial-heading"><div><p class="editorial-label">La memoria in numeri</p><h2 id="compare-title">Annate a confronto.</h2></div><p>Numero di citazioni registrate per anno, aggiornato con l’archivio.</p></div><div id="edition-comparison"></div></section><p class="years-undated" id="years-undated" hidden><a href="cerca.html?anno=undated">Esplora anche le citazioni senza data ↗</a></p>
  <noscript><p>Le raccolte sono disponibili dai collegamenti qui sopra.</p></noscript>
 </section>
   </main>
   <footer class="footer">
     <div class="wrap footer-inner">
       <a class="brand" href="./" aria-label="FazioCit, inizio"><span class="brand-mark" aria-hidden="true">“</span><span>Fazio<span class="brand-tail">Cit</span></span></a>
-      <div class="footer-links">
+      <div class="footer-links"><a href="cerca.html">Cerca</a><a href="anni.html">Anni</a><a href="wrapped.html">Wrapped</a>
         <a href="https://github.com/lucamaio/faziocit">GitHub</a>
         <button class="text-button" type="button" data-propose>Proponi una citazione</button>
       </div>

@@ -63,6 +63,7 @@ function render(){
     const vote=link('Vota ♡',voteUrl(quoteVote(r)));vote.target='_blank';vote.rel='noopener';actions.append(vote);
     inner.append(actions);
   }
+  if(item.monthly){const chart=node('div','wrapped-month-chart');const max=Math.max(1,...item.monthly);item.monthly.forEach((n,i)=>{const cell=node('div','wrapped-month-cell'),track=node('span','wrapped-month-track'),bar=node('span','wrapped-month-fill');bar.style.height=(n/max*100)+'%';track.append(bar);cell.append(node('strong','',String(n)),track,node('span','',months[i].slice(0,3)));chart.append(cell);});inner.append(chart);}
   if(item.summary){
     inner.append(summaryList(item.summary));
     const actions=node('div','wrapped-actions');
@@ -98,6 +99,7 @@ function chooseYear(){
       {theme:'rose',kicker:'FazioCit Wrapped / '+year,heading:'Un anno da ricordare.',big:year,text:Number(year)>=dateYear?'Riepilogo provvisorio, aggiornato con le pubblicazioni.':'Rivivi le battute che hanno segnato l’anno.'},
       {theme:'lime',kicker:'I numeri dell’anno',heading:'Citazioni in archivio',big:report.total,text:report.activeMonths+' mesi con almeno una citazione. '+(report.countsAvailable?report.totalVotes+' voti pubblici sulle citazioni dell’anno.':'Conteggi dei voti momentaneamente non disponibili.')},
       {theme:'violet',kicker:'Il calendario delle risate',heading:topMonths,big:max,text:'Citazioni nel mese più ricco (o in ciascuno dei mesi a pari merito).'},
+      {theme:'violet',kicker:'Il ritmo dell’anno',heading:'Dodici mesi di citazioni.',monthly:report.monthly,text:'Numero di citazioni per mese.'},
       ...report.selected.map((q,i)=>({theme:['night','rose','violet','lime','night'][i],kicker:q.kind==='voted'?'Tra le più votate':q.kind==='editorial'?'Selezione editoriale':'Dall’archivio',heading:q.kind==='voted'?q.votes+(q.votes===1?' voto':' voti'):'Una citazione da ricordare',quote:q})),
       {theme:'night',kicker:'Il meglio del '+year,heading:'Top '+report.selected.length+' citazioni',summary:report.selected,action:{text:'Apri l’archivio',href:archive}}
     ];

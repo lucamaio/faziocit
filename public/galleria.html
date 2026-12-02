@@ -9,9 +9,10 @@
   <link rel="icon" href="assets/icon.svg?v=3" type="image/svg+xml">
   <link rel="stylesheet" href="assets/site.css?v=13">
   <link rel="stylesheet" href="assets/gallery-viewer.css?v=2">
-  <script type="module" src="assets/site.js?v=14"></script>
+  <script type="module" src="assets/site.js?v=16"></script>
+  <link rel="stylesheet" href="assets/editorial.css?v=1">
 </head>
-<body>
+<body data-edition="galleria">
   <a class="skip" href="#contenuto">Vai al contenuto</a>
   <header class="top" id="inizio">
     <div class="wrap top-inner">
@@ -39,11 +40,11 @@
       <div class="wrap section-hero-inner">
         <a class="section-path" href="./#archivio">Archivio</a>
         <h1 id="titolo">Galleria</h1>
-        <p>Le vignette e le immagini di FazioCit.</p>
+        <p>L’altra faccia delle citazioni. Un archivio visivo di illustrazioni, vignette e immagini da riscoprire.</p>
       </div>
     </section>
     <section class="gallery wrap" id="galleria" aria-label="Illustrazioni">
-      <div class="media-toolbar">
+      <div class="editorial-media-intro"><div><p class="editorial-label">Visual collection</p><h2>Una storia per immagine.</h2><p>Esplora la raccolta per tipologia oppure lasciati sorprendere.</p></div><button id="gallery-surprise" type="button" class="button button-dark" disabled>Scopri un’immagine ↗</button></div><div class="media-toolbar">
         <label class="search gallery-search">
           <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="10.7" cy="10.7" r="6.3"/><path d="m16 16 4.3 4.3"/></svg>
           <input id="gallery-search" type="search" placeholder="Cerca nelle vignette…" aria-label="Cerca nelle vignette" autocomplete="off">
@@ -51,7 +52,7 @@
         <a class="button button-dark" href="https://github.com/lucamaio/faziocit/upload/main/public/media/immagini" target="_blank" rel="noopener" aria-describedby="gallery-upload-help" data-media-upload>Carica immagini su GitHub</a>
       </div>
       <p class="upload-help" id="gallery-upload-help">Con l’account proprietario, carica un file JPG, PNG, WebP, GIF o AVIF fino a 25 MiB. Su GitHub conferma con <strong>Commit changes</strong> per pubblicarlo. Il nome del file sarà il titolo dell’immagine.</p>
-      <p class="gallery-status" id="gallery-status" role="status">Caricamento delle vignette…</p>
+      <div class="gallery-categories" aria-label="Filtra raccolta"><button type="button" data-gallery-kind="all" aria-pressed="true">Tutte</button><button type="button" data-gallery-kind="gallery" aria-pressed="false">Vignette</button><button type="button" data-gallery-kind="home" aria-pressed="false">In evidenza</button><button type="button" data-gallery-kind="uploaded" aria-pressed="false">Caricate</button></div><p class="gallery-status" id="gallery-status" role="status">Caricamento delle vignette…</p>
       <div id="gallery-results" class="gallery-grid"></div>
     </section>
   </main>
@@ -59,7 +60,7 @@
   <footer class="footer">
     <div class="wrap footer-inner">
       <a class="brand" href="./" aria-label="FazioCit, inizio"><span class="brand-mark" aria-hidden="true">“</span><span>Fazio<span class="brand-tail">Cit</span></span></a>
-      <div class="footer-links">
+      <div class="footer-links"><a href="cerca.html">Cerca</a><a href="anni.html">Anni</a><a href="wrapped.html">Wrapped</a>
         <a href="https://github.com/lucamaio/faziocit">GitHub</a>
         <button class="text-button" type="button" data-propose>Proponi una citazione</button>
       </div>

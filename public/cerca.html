@@ -4,13 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#2a0d13">
-  <meta name="description" content="Ritrova le citazioni di tutte le annate. Combina testo, anno, mese e autore.">
+  <meta name="description" content="Una parola può riportarti a un intero momento. Esplora tutte le annate, oppure ritrova le citazioni che hai conservato.">
   <title>Cerca · FazioCit</title>
   <link rel="icon" href="assets/icon.svg?v=3" type="image/svg+xml">
   <link rel="stylesheet" href="assets/site.css?v=13">
-  <script type="module" src="assets/site.js?v=13"></script>
+  <script type="module" src="assets/site.js?v=16"></script>
+  <link rel="stylesheet" href="assets/editorial.css?v=1">
 </head>
-<body data-search-page="true">
+<body data-search-page="true" data-edition="cerca">
   <a class="skip" href="#contenuto">Vai al contenuto</a>
   <header class="top" id="inizio">
     <div class="wrap top-inner">
@@ -48,7 +49,7 @@
 <div class="search-filter-item"><span class="search-filter-caption" aria-hidden="true">Mese</span><label class="select-field"><span class="visually-hidden">Filtra per mese</span><select id="month-filter"><option value="">Tutti i mesi</option></select></label></div>
 <div class="search-filter-item"><span class="search-filter-caption" aria-hidden="true">Autore</span><label class="select-field author-field"><span class="visually-hidden">Filtra per autore</span><select id="author-filter" disabled><option value="">Tutti gli autori</option></select></label></div></div>
 </div>
-      <div class="results-bar">
+      <div class="editorial-search-extra"><div><p class="editorial-label">Parole ricorrenti</p><div id="editorial-atlas" class="editorial-chips"></div></div><button id="saved-toggle" class="editorial-outline" type="button" aria-pressed="false">☆ Il mio taccuino <span id="saved-count">0</span></button></div><div class="results-bar">
         <p id="archive-status" role="status">Caricamento delle citazioni…</p>
         <button class="text-button" id="clear-filters" type="button" hidden>Azzera filtri</button>
       </div>
@@ -60,7 +61,7 @@
   <footer class="footer">
     <div class="wrap footer-inner">
       <a class="brand" href="./" aria-label="FazioCit, inizio"><span class="brand-mark" aria-hidden="true">“</span><span>Fazio<span class="brand-tail">Cit</span></span></a>
-      <div class="footer-links">
+      <div class="footer-links"><a href="cerca.html">Cerca</a><a href="anni.html">Anni</a><a href="wrapped.html">Wrapped</a>
         <a href="https://github.com/lucamaio/faziocit">GitHub</a>
         <button class="text-button" type="button" data-propose>Proponi una citazione</button>
       </div>

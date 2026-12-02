@@ -199,3 +199,19 @@ const yearsPageHtml=readFileSync(new URL('anni.html',publicPath),'utf8');
 assert.ok(homeYearsHtml.includes('class="years-grid" id="home-collection-grid"'));
 assert.deepEqual(homeYearsHtml.match(/<article class="year-tile">[\s\S]*?<\/article>/g),yearsPageHtml.match(/<article class="year-tile">[\s\S]*?<\/article>/g));
 console.log('Schede annate uniformate.');
+
+
+const {wordAtlas,yearMetrics}=await import('../public/assets/editorial-data.js');
+assert.deepEqual(wordAtlas([{text:'mare mare'},{text:'mare'}]),[{word:'mare',count:2}]);
+assert.equal(wordAtlas([{text:'singola'}]).length,0);
+for(const y of ['2025','2026','2027']){
+ const metrics=yearMetrics(combined,y);
+ assert.equal(metrics.monthly.length,12);
+ assert.equal(metrics.total,metrics.monthly.reduce((a,b)=>a+b,0));
+}
+assert.equal(yearMetrics([],2027).total,0);
+for(const name of ['index','cerca','anni','2025','2026','2027','galleria','canzoni','wrapped']){
+ const html=readFileSync(new URL(name+'.html',publicPath),'utf8');
+ assert.ok(html.includes('editorial.css?v=1'));
+}
+console.log('Edizione editoriale verificata.');

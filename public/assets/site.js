@@ -1,6 +1,7 @@
 import { normalizeSearch, proposalUrl } from './proposal.js';
 import { authorKey, authorOptions } from './authors.js';
 import { chronological, availableYears, yearHref } from './archive-order.js';
+import { wordAtlas, yearMetrics } from './editorial-data.js';
 import { createGalleryViewer, imageSource } from './gallery-viewer.js?v=2';
 import { applyImageChanges } from './image-changes.js';
 import { createImageEditor } from './image-editor.js';
@@ -28,6 +29,11 @@ const pageYear = document.body.dataset.pageYear;
 const collections = get('collections');
 const searchPage = document.body.hasAttribute('data-search-page');
 let records = [];
+let savedOnly=false;
+const savedKey='faziocit-notebook-v1';
+let savedIds=new Set();
+try{const stored=JSON.parse(localStorage.getItem(savedKey)||'[]');if(Array.isArray(stored))savedIds=new Set(stored.filter(x=>typeof x==='string'));}catch{}
+let galleryKind='all';
 const quoteEditor = search ? createQuoteEditor() : null;
 let gallery = [];
 let visibleGallery = [];
@@ -109,6 +115,9 @@ function quoteCard(record) {
   }
   const actions=element('div','quote-actions');
   actions.append(voteControl(quoteVote(record), record.text));
+  const save=element('button','quote-manage notebook-button');save.type='button';
+  function syncSave(){const active=savedIds.has(record.id);save.setAttribute('aria-pressed',String(active));save.textContent=active?'★ Salvata':'☆ Salva';}
+  syncSave();save.addEventListener('click',()=>{if(savedIds.has(record.id))savedIds.delete(record.id);else savedIds.add(record.id);try{localStorage.setItem(savedKey,JSON.stringify([...savedIds]));}catch{save.title='Salvataggio disponibile solo per questa sessione';}syncSave();syncNotebook();if(savedOnly)renderArchive();});actions.append(save);
   for(const [operation,label] of [['edit','Modifica'],['delete','Elimina']]){
     const button=element('button','quote-manage'+(operation==='delete'?' quote-remove':''),label);
     button.type='button';button.title='Richiede autorizzazione del proprietario su GitHub';
@@ -123,11 +132,11 @@ function renderArchive() {
   const year = yearFilter?.value ?? '';
   const month = monthFilter.value;
   const author = authorFilter?.value ?? '';
-  const filtered = Boolean(query || year || month || author);
+  const filtered = Boolean(query || year || month || author || savedOnly);
   const target = location.hash.slice(1);
   const linkedQuote = !pageYear && !filtered && records.some((record) => record.id === target);
 
-  clear.hidden = !(search.value || year || month || author);
+  clear.hidden = !(search.value || year || month || author || savedOnly);
   if (collections) {
     collections.hidden = Boolean(filtered || linkedQuote || ranked);
     if (!collections.hidden) {
@@ -139,7 +148,7 @@ function renderArchive() {
 
   const matches = records.filter((record) => {
     const [quoteYear, quoteMonth] = (record.period ?? 'undated').split('-');
-    return (!linkedQuote || record.id === target) && (!year || year === quoteYear) &&
+    return (!savedOnly || savedIds.has(record.id)) && (!linkedQuote || record.id === target) && (!year || year === quoteYear) &&
       (!month || month === quoteMonth) && (!author || authorKey(record) === author) && wordMatch(query, record.searchIndex);
   });
 
@@ -203,6 +212,7 @@ function refreshMonths() {
 }
 
 function resetFilters() {
+  savedOnly=false;syncNotebook();
   search.value = '';
   if (yearFilter) yearFilter.value = '';
   monthFilter.value = '';
@@ -240,6 +250,7 @@ function setupArchive(data) {
     authorFilter.addEventListener('change', renderArchive);
   }
   get('archive-total').textContent = countQuotes(records.length);
+  syncNotebook();
   if(searchPage){
     const params=new URLSearchParams(location.search);
     if([...yearFilter.options].some(o=>o.value===params.get('anno')))yearFilter.value=params.get('anno');
@@ -332,9 +343,10 @@ function galleryCard(record) {
 
 function renderGallery() {
   const query = normalizeSearch(gallerySearch.value);
-  const matches = gallery.filter((item) => wordMatch(query, item.searchIndex));
+  const matches = gallery.filter((item) => (galleryKind==='all'||(item.collection??'uploaded')===galleryKind) && wordMatch(query, item.searchIndex));
   if (ranked) matches.sort((a, b) => voteCount(photoVote(b)) - voteCount(photoVote(a)));
   visibleGallery = matches;
+  if(get('gallery-surprise'))get('gallery-surprise').disabled=!matches.length;
   get('gallery-status').textContent = `${matches.length} ${matches.length === 1 ? 'illustrazione' : 'illustrazioni'}`;
   get('gallery-results').replaceChildren(...(matches.length ? matches.map(galleryCard) : [element('p', 'empty', 'Nessuna vignetta corrisponde alla ricerca.')]));
 }
@@ -362,12 +374,15 @@ function renderSongs(songs) {
       audio.preload = 'none';
       audio.src = file;
       card.append(element('h2'), audio);
+      audio.addEventListener('play',()=>{for(const other of results.querySelectorAll('audio'))if(other!==audio)other.pause();if(get('now-playing'))get('now-playing').textContent='In ascolto: '+card.firstElementChild.textContent;});
+      audio.addEventListener('ended',()=>{if(!get('song-continuous')?.checked)return;let next=card.nextElementSibling;while(next?.hidden)next=next.nextElementSibling;next?.querySelector('audio')?.play().catch(()=>{get('now-playing').textContent='Premi play per continuare.';});});
     }
     card.firstElementChild.textContent = title;
     card.lastElementChild.setAttribute('aria-label', `Riproduci ${title}`);
     if (card !== nextCard) results.insertBefore(card, nextCard);
     nextCard = card.nextElementSibling;
   }
+  filterSongs();
 }
 
 async function loadJson(url, options) {
@@ -498,6 +513,59 @@ proposalForm.addEventListener('submit', (event) => {
   }
 });
 
+
+function syncNotebook(){
+ const toggle=get('saved-toggle');if(!toggle)return;
+ toggle.setAttribute('aria-pressed',String(savedOnly));
+ get('saved-count').textContent=String(records.filter(r=>savedIds.has(r.id)).length);
+}
+function filterSongs(){
+ const input=get('song-search'),results=get('songs-results');if(!input||!results)return;
+ const q=normalizeSearch(input.value);let n=0;
+ for(const card of results.children){const match=wordMatch(q,normalizeSearch(card.firstElementChild.textContent));card.hidden=!match;if(match)n++;}
+ get('song-filter-status').textContent=q?n+' brani trovati':'';
+}
+function setupEditorial(data){
+ const atlas=get('editorial-atlas');
+ if(atlas){
+  const entries=wordAtlas(data);
+  atlas.replaceChildren(...entries.map(({word,count})=>{
+   const a=element('a','atlas-word');a.href='cerca.html?q='+encodeURIComponent(word);
+   a.append(element('strong','',word),element('span','',String(count)));a.setAttribute('aria-label',word+', '+count+' citazioni');return a;
+  }));
+  if(!entries.length)atlas.append(element('p','','Non ci sono ancora parole ricorrenti.'));
+ }
+ const overview=get('edition-months');
+ if(overview&&pageYear){
+  const m=yearMetrics(data,pageYear),max=Math.max(1,...m.monthly);
+  get('edition-total').textContent=m.total;get('edition-active').textContent=m.active;get('edition-authors').textContent=m.authors;
+  overview.replaceChildren(...m.monthly.map((n,i)=>{
+   const a=element('a','edition-month');a.href='cerca.html?anno='+pageYear+'&mese='+String(i+1).padStart(2,'0');
+   a.setAttribute('aria-label',months[i]+': '+n+' citazioni');
+   const track=element('span','edition-track'),bar=element('span','edition-fill');bar.style.width=(n/max*100)+'%';track.append(bar);
+   a.append(element('span','',months[i].slice(0,3)),element('strong','',String(n)),track);
+   if(!n){a.removeAttribute('href');a.setAttribute('aria-disabled','true');}
+   return a;
+  }));
+  get('edition-note').textContent=m.total?'Dati ricavati dalle citazioni attualmente pubblicate.':'Questa annata è pronta: le statistiche si aggiorneranno con le nuove citazioni.';
+ }
+ const compare=get('edition-comparison');
+ if(compare){
+  const items=availableYears(data).map(y=>({year:y,...yearMetrics(data,y)})),max=Math.max(1,...items.map(x=>x.total));
+  compare.replaceChildren(...items.map(x=>{
+   const row=element('div','compare-row'),track=element('span','edition-track'),bar=element('span','edition-fill');bar.style.width=(x.total/max*100)+'%';track.append(bar);
+   const link=element('a','',x.year);link.href=yearHref(x.year);
+   row.append(link,track,element('strong','',String(x.total)));return row;
+  }));
+ }
+}
+get('saved-toggle')?.addEventListener('click',()=>{savedOnly=!savedOnly;syncNotebook();renderArchive();});
+get('song-search')?.addEventListener('input',filterSongs);
+for(const button of document.querySelectorAll('[data-gallery-kind]')){
+ button.addEventListener('click',()=>{galleryKind=button.dataset.galleryKind;for(const b of document.querySelectorAll('[data-gallery-kind]'))b.setAttribute('aria-pressed',String(b===button));renderGallery();});
+}
+get('gallery-surprise')?.addEventListener('click',()=>{if(!visibleGallery.length)return;const r=visibleGallery[Math.floor(Math.random()*visibleGallery.length)];galleryViewer.open(visibleGallery,r,get('gallery-surprise'));});
+
 function updateYearNavigation(data){
  const list=get('nav-year-list');if(!list)return;
  const active=pageYear;
@@ -510,6 +578,7 @@ function setupYears(data){
   const entries=data.filter(r=>r.period?.slice(0,4)===y);
   const card=element('article','year-tile');
   card.append(element('p','year-tile-kicker','Archivio / '+y),element('h3','',y),element('p','year-tile-count',countQuotes(entries.length)),element('p','year-tile-meta',entries.length?new Set(entries.map(r=>r.period)).size+' mesi con citazioni':'Raccolta pronta per nuove citazioni'));
+  const metrics=yearMetrics(data,y),spark=element('div','year-spark');spark.setAttribute('aria-hidden','true');const max=Math.max(1,...metrics.monthly);for(const n of metrics.monthly){const bar=element('span');bar.style.height=(n?Math.max(8,n/max*100):4)+'%';spark.append(bar);}card.append(spark);
   const actions=element('div','year-tile-actions');
   const open=element('a','button button-dark','Apri raccolta ↗');open.href=yearHref(y);
   const wrap=element('a','text-button','Wrapped ↗');wrap.href='wrapped.html?anno='+encodeURIComponent(y);
@@ -527,7 +596,7 @@ if(yearsMenu){
  yearsMenu.addEventListener('focusout',e=>{if(e.relatedTarget&&!yearsMenu.contains(e.relatedTarget))yearsMenu.open=false;});
 }
 const archivePromise=Promise.all([loadJson('data/archive.json'),loadJson('data/community.json'),loadJson('data/changes.json')]).then(([a,c,changes])=>applyChanges([...a,...c],changes));
-archivePromise.then(data=>{updateYearNavigation(data);setupYears(data);}).catch(()=>{if(get('years-total'))get('years-total').textContent='Conteggi non disponibili; puoi comunque aprire le raccolte.';});
+archivePromise.then(data=>{updateYearNavigation(data);setupYears(data);setupEditorial(data);}).catch(()=>{if(get('years-total'))get('years-total').textContent='Conteggi non disponibili; puoi comunque aprire le raccolte.';});
 if (search) {
   const openLegacyGallery = () => {
     if (!collections || location.hash !== '#galleria') return false;
