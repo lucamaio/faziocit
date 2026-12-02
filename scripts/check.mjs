@@ -212,6 +212,11 @@ for(const y of ['2025','2026','2027']){
 assert.equal(yearMetrics([],2027).total,0);
 for(const name of ['index','cerca','anni','2025','2026','2027','galleria','canzoni','wrapped']){
  const html=readFileSync(new URL(name+'.html',publicPath),'utf8');
- assert.ok(html.includes('editorial.css?v=1'));
+ assert.ok(html.includes('editorial.css?v=2'));
 }
 console.log('Edizione editoriale verificata.');
+
+const editorialCss=readFileSync(new URL('assets/editorial.css',publicPath),'utf8');
+assert.ok(editorialCss.includes('--editorial-type:var(--type)'));
+assert.ok(!/Georgia|Times New Roman|--editorial-serif/.test(editorialCss));
+console.log('Tipografia Roboto uniforme verificata.');

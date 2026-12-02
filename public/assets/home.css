@@ -27,8 +27,8 @@
 .home-bento{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:.8rem}
 .home-tile{min-width:0;position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;gap:1rem;border:1px solid var(--home-line);border-radius:1rem;padding:clamp(1.2rem,3vw,2rem);background:var(--home-cream)}
 .home-daily{grid-column:span 7;min-height:23rem}
-.home-daily::after{content:"“";position:absolute;z-index:-1;right:0;bottom:-.65em;font:25rem/1 Georgia,serif;color:#f1dfd5}
-.home-quote-mark{display:block;font:700 4.5rem/.65 Georgia,serif;color:#9e3b4c}
+.home-daily::after{content:"“";position:absolute;z-index:-1;right:0;bottom:-.65em;font:25rem/1 var(--type);color:#f1dfd5}
+.home-quote-mark{display:block;font:700 4.5rem/.65 var(--type);color:#9e3b4c}
 .home-daily blockquote{font-size:clamp(1.55rem,3.4vw,2.85rem);line-height:1.14;font-weight:770;letter-spacing:-.035em;white-space:pre-line;overflow-wrap:anywhere}
 .home-tile blockquote+p{margin-top:.65rem;color:var(--muted);font-size:.85rem;line-height:1.45}
 .home-tile-top,.home-actions{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap}
