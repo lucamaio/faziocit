@@ -3,6 +3,8 @@ name: Pubblica FazioCit
 on:
   push:
     branches: [main]
+  issues:
+    types: [opened, edited, reopened, labeled]
   workflow_dispatch:
     inputs:
       proposta:
@@ -18,7 +20,15 @@ concurrency:
 
 jobs:
   approva:
-    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.proposta != ''
+    if: >-
+      github.ref == 'refs/heads/main' && (
+        (github.event_name == 'workflow_dispatch' && inputs.proposta != '') ||
+        (github.event_name == 'issues' && github.event.issue.state == 'open' &&
+         github.event.issue.title == 'Proposta di citazione' &&
+         github.event.sender.login == github.repository_owner &&
+         ((github.event.action == 'labeled' && github.event.label.name == 'approvata') ||
+          (github.event.action != 'labeled' && github.event.issue.user.login == github.repository_owner)))
+      )
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -33,15 +43,19 @@ jobs:
         id: save
         env:
           GH_TOKEN: ${{ github.token }}
-          ISSUE_NUMBER: ${{ inputs.proposta }}
+          ISSUE_NUMBER: ${{ github.event.issue.number || inputs.proposta }}
         run: |
           set -euo pipefail
           if [[ ! "$ISSUE_NUMBER" =~ ^[1-9][0-9]*$ ]]; then
             echo 'Inserisci il numero della proposta senza il simbolo #.' >&2
             exit 1
           fi
-          proposal_file=$(mktemp)
-          gh api "repos/$GITHUB_REPOSITORY/issues/$ISSUE_NUMBER" > "$proposal_file"
+          if [[ "$GITHUB_EVENT_NAME" == 'issues' ]]; then
+            proposal_file="$GITHUB_EVENT_PATH"
+          else
+            proposal_file=$(mktemp)
+            gh api "repos/$GITHUB_REPOSITORY/issues/$ISSUE_NUMBER" > "$proposal_file"
+          fi
           node scripts/moderate.mjs "$proposal_file" "$ISSUE_NUMBER"
           node scripts/check.mjs
           if ! git diff --quiet -- public/data/community.json; then
@@ -54,7 +68,10 @@ jobs:
           echo "issue=$ISSUE_NUMBER" >> "$GITHUB_OUTPUT"
 
   prepara:
-    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && (needs.approva.result == 'success' || needs.approva.result == 'skipped') }}
+    if: >-
+      ${{ !cancelled() && github.ref == 'refs/heads/main' &&
+          (needs.approva.result == 'success' ||
+           (github.event_name != 'issues' && needs.approva.result == 'skipped')) }}
     needs: approva
     runs-on: ubuntu-latest
     permissions:
@@ -65,6 +82,7 @@ jobs:
           ref: main
           persist-credentials: false
       - run: node scripts/check.mjs
+      - run: node scripts/media.mjs
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public

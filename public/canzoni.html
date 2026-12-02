@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#2a0d13">
+  <meta name="description" content="Ascolta le canzoni pubblicate su FazioCit.">
+  <title>Canzoni · FazioCit</title>
+  <link rel="icon" href="assets/icon.svg?v=3" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/site.css?v=4">
+  <script type="module" src="assets/site.js?v=4"></script>
+</head>
+<body>
+  <a class="skip" href="#contenuto">Vai al contenuto</a>
+  <header class="top" id="inizio">
+    <div class="wrap top-inner">
+      <a class="brand" href="./" aria-label="FazioCit, inizio"><span class="brand-mark" aria-hidden="true">“</span><span>Fazio<span class="brand-tail">Cit</span></span></a>
+      <nav class="nav" aria-label="Navigazione principale">
+        <a href="./#archivio">Archivio</a>
+        <a href="2026.html">2026</a>
+        <a href="2025.html">2025</a>
+        <a href="galleria.html">Galleria</a>
+        <a href="canzoni.html" aria-current="page">Canzoni</a>
+      </nav>
+      <button class="button button-quiet" type="button" data-propose><span class="plus" aria-hidden="true">+</span><span>Proponi<span class="desktop-label"> una citazione</span></span></button>
+    </div>
+  </header>
+
+  <main id="contenuto">
+    <section class="hero section-hero" aria-labelledby="titolo">
+      <div class="wrap section-hero-inner">
+        <a class="section-path" href="./#archivio">Archivio</a>
+        <h1 id="titolo">Canzoni</h1>
+        <p>Ascolta le canzoni di FazioCit.</p>
+      </div>
+    </section>
+    <section class="archive wrap" id="canzoni" aria-label="Canzoni pubblicate">
+      <div class="media-toolbar">
+        <p id="songs-status" role="status">Caricamento delle canzoni…</p>
+        <a class="button button-dark" href="https://github.com/lucamaio/faziocit/upload/main/public/media/canzoni" target="_blank" rel="noopener" aria-describedby="songs-upload-help">Carica audio su GitHub</a>
+      </div>
+      <p class="upload-help" id="songs-upload-help">Con l’account proprietario, carica un file MP3, M4A, OGG, WAV o FLAC fino a 25 MiB. Su GitHub conferma con <strong>Commit changes</strong> per pubblicarlo. Il nome del file sarà il titolo del brano.</p>
+      <div id="songs-results" class="songs-grid"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <a class="brand" href="./" aria-label="FazioCit, inizio"><span class="brand-mark" aria-hidden="true">“</span><span>Fazio<span class="brand-tail">Cit</span></span></a>
+      <div class="footer-links">
+        <a href="https://github.com/lucamaio/faziocit">GitHub</a>
+        <button class="text-button" type="button" data-propose>Proponi una citazione</button>
+      </div>
+    </div>
+  </footer>
+
+  <dialog id="propose-dialog" aria-labelledby="propose-title">
+    <div class="dialog-header">
+      <h2 id="propose-title">Proponi una citazione</h2>
+      <button class="close-button" type="button" data-close="propose-dialog" aria-label="Chiudi">×</button>
+    </div>
+    <p class="dialog-description">Invia con GitHub. Le citazioni inviate dall’account proprietario vengono pubblicate automaticamente. Le altre proposte attendono approvazione.</p>
+    <form id="proposal-form">
+      <label>Testo della citazione <textarea name="text" required minlength="3" maxlength="500" rows="3" placeholder="Scrivi la frase esatta…"></textarea></label>
+      <div class="form-row">
+        <label><span>Data</span><input name="date" type="date" required min="1900-01-01" max="9999-12-31"></label>
+        <label><span>Attribuzione <small>(facoltativa)</small></span><input name="credit" maxlength="60" placeholder="Es. FF"></label>
+      </div>
+      <label>Contesto <small>(facoltativo)</small><input name="note" maxlength="160" placeholder="Es. un riferimento per capire la battuta"></label>
+      <p id="form-error" class="form-error" role="alert" hidden></p>
+      <button type="submit" class="button button-dark">Continua su GitHub</button>
+      <p class="form-help">Su GitHub seleziona <strong>Create</strong> per confermare l’invio. La segnalazione è pubblica.</p>
+    </form>
+  </dialog>
+</body>
+</html>

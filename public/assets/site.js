@@ -236,19 +236,21 @@ function galleryCard(record) {
   const thumb = element('span', 'gallery-thumb');
   const img = element('img');
   img.alt = '';
-  img.src = `assets/gallery/${record.id}.webp`;
+  img.src = record.file ?? `assets/gallery/${record.id}.webp`;
   img.loading = 'lazy';
   img.decoding = 'async';
-  img.width = record.width;
-  img.height = record.height;
+  if (record.width && record.height) {
+    img.width = record.width;
+    img.height = record.height;
+  }
   thumb.append(img);
   card.append(thumb, element('span', 'gallery-caption', record.title));
   card.addEventListener('click', () => {
     get('image-title').textContent = record.title;
     const large = get('gallery-image');
     large.src = img.src;
-    large.alt = record.collection === 'home' ? 'Illustrazione in evidenza' : 'Vignetta originale';
-    get('image-transcript').textContent = record.transcript;
+    large.alt = record.file ? record.title : 'Illustrazione di FazioCit';
+    get('image-transcript').textContent = record.transcript ?? '';
     get('image-transcript').hidden = !record.transcript;
     get('image-dialog').showModal();
   });
@@ -260,6 +262,22 @@ function renderGallery() {
   const matches = gallery.filter((item) => wordMatch(query, item.searchIndex));
   get('gallery-status').textContent = `${matches.length} ${matches.length === 1 ? 'illustrazione' : 'illustrazioni'}`;
   get('gallery-results').replaceChildren(...(matches.length ? matches.map(galleryCard) : [element('p', 'empty', 'Nessuna vignetta corrisponde alla ricerca.')]));
+}
+
+function renderSongs(songs) {
+  const count = songs.length;
+  get('songs-status').textContent = count ? `${count} ${count === 1 ? 'canzone' : 'canzoni'}` : 'Nessuna canzone pubblicata.';
+  const cards = songs.map(({ title, file }) => {
+    const card = element('article', 'song-card');
+    const audio = element('audio');
+    audio.controls = true;
+    audio.preload = 'none';
+    audio.src = file;
+    audio.setAttribute('aria-label', `Riproduci ${title}`);
+    card.append(element('h2', '', title), audio);
+    return card;
+  });
+  get('songs-results').replaceChildren(...cards);
 }
 
 async function loadJson(url) {
@@ -311,11 +329,17 @@ if (search) {
 }
 
 if (gallerySearch) {
-  loadJson('data/gallery.json').then((items) => {
-    gallery = items.map((item) => ({ ...item, searchIndex: normalizeSearch(`${item.title} ${item.transcript}`) }));
+  Promise.all([loadJson('data/gallery.json'), loadJson('data/media.json')]).then(([original, { images }]) => {
+    gallery = [...images, ...original].map((item) => ({ ...item, searchIndex: normalizeSearch(`${item.title} ${item.transcript ?? ''}`) }));
     renderGallery();
     gallerySearch.addEventListener('input', renderGallery);
   }).catch(() => {
     get('gallery-status').textContent = 'Impossibile caricare la galleria. Ricarica la pagina per riprovare.';
+  });
+}
+
+if (get('songs-status')) {
+  loadJson('data/media.json').then(({ songs }) => renderSongs(songs)).catch(() => {
+    get('songs-status').textContent = 'Impossibile caricare le canzoni. Ricarica la pagina per riprovare.';
   });
 }

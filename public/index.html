@@ -7,8 +7,8 @@
   <meta name="description" content="Le citazioni, i dialoghi e le vignette di FazioCit. Cerca nell’archivio per data o proponi una nuova citazione.">
   <title>FazioCit · Archivio delle citazioni</title>
   <link rel="icon" href="assets/icon.svg?v=3" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/site.css?v=3">
-  <script type="module" src="assets/site.js?v=3"></script>
+  <link rel="stylesheet" href="assets/site.css?v=4">
+  <script type="module" src="assets/site.js?v=4"></script>
 </head>
 <body>
   <a class="skip" href="#archivio">Vai all’archivio</a>
@@ -20,6 +20,7 @@
         <a href="2026.html">2026</a>
         <a href="2025.html">2025</a>
         <a href="galleria.html">Galleria</a>
+        <a href="canzoni.html">Canzoni</a>
       </nav>
       <button class="button button-quiet" type="button" data-propose><span class="plus" aria-hidden="true">+</span><span>Proponi<span class="desktop-label"> una citazione</span></span></button>
     </div>
@@ -103,7 +104,7 @@
       <h2 id="propose-title">Proponi una citazione</h2>
       <button class="close-button" type="button" data-close="propose-dialog" aria-label="Chiudi">×</button>
     </div>
-    <p class="dialog-description">Invia la proposta con il tuo account GitHub. Dopo l’approvazione comparirà nell’archivio pubblico.</p>
+    <p class="dialog-description">Invia con GitHub. Le citazioni inviate dall’account proprietario vengono pubblicate automaticamente. Le altre proposte attendono approvazione.</p>
     <form id="proposal-form">
       <label>Testo della citazione <textarea name="text" required minlength="3" maxlength="500" rows="3" placeholder="Scrivi la frase esatta…"></textarea></label>
       <div class="form-row">
@@ -113,7 +114,7 @@
       <label>Contesto <small>(facoltativo)</small><input name="note" maxlength="160" placeholder="Es. un riferimento per capire la battuta"></label>
       <p id="form-error" class="form-error" role="alert" hidden></p>
       <button type="submit" class="button button-dark">Continua su GitHub</button>
-      <p class="form-help">La proposta sarà visibile nelle segnalazioni del repository. Conferma l’invio su GitHub.</p>
+      <p class="form-help">Su GitHub seleziona <strong>Create</strong> per confermare l’invio. La segnalazione è pubblica.</p>
     </form>
   </dialog>
 

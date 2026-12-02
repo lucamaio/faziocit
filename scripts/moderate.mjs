@@ -33,7 +33,8 @@ if (process.argv[2]) {
   const number = Number(rawNumber);
   if (!/^\d+$/.test(rawNumber ?? '') || !Number.isSafeInteger(number) || number < 1) throw new Error('Numero di proposta non valido.');
   const load = (name) => JSON.parse(readFileSync(new URL(`data/${name}.json`, defaultPublic), 'utf8'));
-  const issue = JSON.parse(readFileSync(issueFile, 'utf8'));
+  const payload = JSON.parse(readFileSync(issueFile, 'utf8'));
+  const issue = payload.issue ?? payload;
   const result = applyProposal(issue, number, load('archive'), load('community'));
   if (result.status === 'added') {
     writeFileSync(new URL('data/community.json', defaultPublic), JSON.stringify(result.community, null, 2) + '\n');

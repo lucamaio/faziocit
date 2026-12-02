@@ -7,8 +7,8 @@
   <meta name="description" content="Le vignette e le illustrazioni originali di FazioCit.">
   <title>Galleria · FazioCit</title>
   <link rel="icon" href="assets/icon.svg?v=3" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/site.css?v=3">
-  <script type="module" src="assets/site.js?v=3"></script>
+  <link rel="stylesheet" href="assets/site.css?v=4">
+  <script type="module" src="assets/site.js?v=4"></script>
 </head>
 <body>
   <a class="skip" href="#contenuto">Vai al contenuto</a>
@@ -20,6 +20,7 @@
         <a href="2026.html">2026</a>
         <a href="2025.html">2025</a>
         <a href="galleria.html" aria-current="page">Galleria</a>
+        <a href="canzoni.html">Canzoni</a>
       </nav>
       <button class="button button-quiet" type="button" data-propose><span class="plus" aria-hidden="true">+</span><span>Proponi<span class="desktop-label"> una citazione</span></span></button>
     </div>
@@ -30,16 +31,18 @@
       <div class="wrap section-hero-inner">
         <a class="section-path" href="./#archivio">Archivio</a>
         <h1 id="titolo">Galleria</h1>
-        <p>Le vignette dell’archivio originale.</p>
+        <p>Le vignette e le immagini di FazioCit.</p>
       </div>
     </section>
     <section class="gallery wrap" id="galleria" aria-label="Illustrazioni">
-      <div class="section-header">
+      <div class="media-toolbar">
         <label class="search gallery-search">
           <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="10.7" cy="10.7" r="6.3"/><path d="m16 16 4.3 4.3"/></svg>
           <input id="gallery-search" type="search" placeholder="Cerca nelle vignette…" aria-label="Cerca nelle vignette" autocomplete="off">
         </label>
+        <a class="button button-dark" href="https://github.com/lucamaio/faziocit/upload/main/public/media/immagini" target="_blank" rel="noopener" aria-describedby="gallery-upload-help">Carica immagini su GitHub</a>
       </div>
+      <p class="upload-help" id="gallery-upload-help">Con l’account proprietario, carica un file JPG, PNG, WebP, GIF o AVIF fino a 25 MiB. Su GitHub conferma con <strong>Commit changes</strong> per pubblicarlo. Il nome del file sarà il titolo dell’immagine.</p>
       <p class="gallery-status" id="gallery-status" role="status">Caricamento delle vignette…</p>
       <div id="gallery-results" class="gallery-grid"></div>
     </section>
@@ -60,7 +63,7 @@
       <h2 id="propose-title">Proponi una citazione</h2>
       <button class="close-button" type="button" data-close="propose-dialog" aria-label="Chiudi">×</button>
     </div>
-    <p class="dialog-description">Invia la proposta con il tuo account GitHub. Dopo l’approvazione comparirà nell’archivio pubblico.</p>
+    <p class="dialog-description">Invia con GitHub. Le citazioni inviate dall’account proprietario vengono pubblicate automaticamente. Le altre proposte attendono approvazione.</p>
     <form id="proposal-form">
       <label>Testo della citazione <textarea name="text" required minlength="3" maxlength="500" rows="3" placeholder="Scrivi la frase esatta…"></textarea></label>
       <div class="form-row">
@@ -70,7 +73,7 @@
       <label>Contesto <small>(facoltativo)</small><input name="note" maxlength="160" placeholder="Es. un riferimento per capire la battuta"></label>
       <p id="form-error" class="form-error" role="alert" hidden></p>
       <button type="submit" class="button button-dark">Continua su GitHub</button>
-      <p class="form-help">La proposta sarà visibile nelle segnalazioni del repository. Conferma l’invio su GitHub.</p>
+      <p class="form-help">Su GitHub seleziona <strong>Create</strong> per confermare l’invio. La segnalazione è pubblica.</p>
     </form>
   </dialog>
 

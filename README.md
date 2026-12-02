@@ -2,16 +2,24 @@
 
 Archivio di citazioni con ricerca, raccolte mensili, reperti illustrati e proposte moderate. Il sito statico è disponibile su [GitHub Pages](https://lucamaio.github.io/faziocit/).
 
-La [home](https://lucamaio.github.io/faziocit/#archivio) cerca in tutto l’archivio. Le raccolte [2026](https://lucamaio.github.io/faziocit/2026.html) e [2025](https://lucamaio.github.io/faziocit/2025.html) hanno ciascuna ricerca e filtro per mese. Le illustrazioni sono nella [Galleria](https://lucamaio.github.io/faziocit/galleria.html).
+La [home](https://lucamaio.github.io/faziocit/#archivio) cerca in tutto l’archivio. Le raccolte [2026](https://lucamaio.github.io/faziocit/2026.html) e [2025](https://lucamaio.github.io/faziocit/2025.html) hanno ciascuna ricerca e filtro per mese. Le immagini sono nella [Galleria](https://lucamaio.github.io/faziocit/galleria.html) e i brani nella pagina [Canzoni](https://lucamaio.github.io/faziocit/canzoni.html).
 
 ## Proporre e approvare una citazione
 
 1. Dal sito, seleziona **Proponi una citazione**. Inserisci il testo, la data e gli eventuali dettagli.
-2. Seleziona **Continua su GitHub**. Accedi, se richiesto, e conferma l’invio della segnalazione pubblica. Mantieni il titolo e il blocco JSON generati dal modulo.
-3. Chi gestisce il repository legge la proposta nelle [segnalazioni](https://github.com/lucamaio/faziocit/issues). Per approvarla, apre [Actions → Pubblica FazioCit](https://github.com/lucamaio/faziocit/actions/workflows/pages.yml), seleziona **Run workflow** sul ramo `main` e inserisce il numero della proposta. Per respingerla può chiuderla dalle segnalazioni.
-4. GitHub verifica la proposta, salva la citazione in `public/data/community.json`, pubblica l’archivio aggiornato e chiude la segnalazione. Un nuovo tentativo usa il numero della segnalazione per evitare duplicati.
+2. Seleziona **Continua su GitHub**, accedi se richiesto e conferma con **Create**. Mantieni il titolo e il blocco JSON generati dal modulo.
+3. Le citazioni inviate dall’account proprietario vengono pubblicate automaticamente. Il proprietario può approvare le proposte dei visitatori aggiungendo l’etichetta `approvata` nella [segnalazione](https://github.com/lucamaio/faziocit/issues). Per respingerla può chiuderla.
+4. GitHub salva la citazione in `public/data/community.json`, pubblica l’archivio e chiude la segnalazione. Per riprendere una pubblicazione interrotta, avvia [Pubblica FazioCit](https://github.com/lucamaio/faziocit/actions/workflows/pages.yml) sul ramo `main` con il numero della proposta. Il workflow evita di inserire due volte la stessa proposta.
 
 Il sito apre la pagina GitHub con il modulo compilato. GitHub gestisce l’accesso e l’invio. Il workflow usa la credenziale temporanea assegnata da GitHub Actions, con i permessi specifici di ciascun passaggio.
+
+## Caricare immagini e canzoni
+
+1. Dalla pagina Galleria o Canzoni, apri **Carica immagini su GitHub** o **Carica audio su GitHub** con l’account proprietario del repository.
+2. Seleziona i file e conferma con **Commit changes** sul ramo `main`. Usa un nome che possa essere mostrato come titolo, per esempio `Titolo della canzone.mp3`.
+3. La pubblicazione aggiorna automaticamente il catalogo e i file diventano pubblici. I file audio si ascoltano direttamente dalla pagina Canzoni.
+
+Il caricamento da browser accetta file fino a 25 MiB. La galleria visualizza JPG, JPEG, PNG, WebP, GIF e AVIF. Il lettore mostra MP3, M4A, OGG, WAV e FLAC. MP3 è la scelta più compatibile per l’ascolto.
 
 ## Riscontro della migrazione
 
@@ -34,4 +42,4 @@ Il campo `original` conserva la riga di partenza, comprese grafia, punteggiatura
 
 ## Sviluppo e pubblicazione
 
-Il ramo `main` pubblica la cartella `public` con GitHub Actions. Con Node.js 20+ puoi verificare dati e moderazione tramite `node scripts/check.mjs`. Per un’anteprima locale puoi avviare `python -m http.server 8080 --directory public` dalla radice del repository e aprire `http://localhost:8080/`.
+Il ramo `main` pubblica la cartella `public` con GitHub Actions. Con Node.js 20+ puoi verificare dati e moderazione tramite `node scripts/check.mjs`. Per un’anteprima locale, genera il catalogo con `node scripts/media.mjs`, avvia `python -m http.server 8080 --directory public` dalla radice del repository e apri `http://localhost:8080/`.
