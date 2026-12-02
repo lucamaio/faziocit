@@ -1,0 +1,59 @@
+name: Registra voti FazioCit
+
+on:
+  issues:
+    types: [opened, reopened]
+
+permissions: {}
+
+concurrency:
+  group: faziocit-pages
+  queue: max
+
+jobs:
+  registra:
+    if: github.event.issue.title == 'Voto per FazioCit' && github.event.issue.user.type == 'User' && github.event.issue.user.id == github.event.sender.id
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Registra il voto
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for attempt in 1 2 3 4; do
+            git fetch --no-tags origin main
+            git checkout --detach FETCH_HEAD
+            node scripts/media.mjs
+            outcome=$(node scripts/vote.mjs "$GITHUB_EVENT_PATH")
+            case "$outcome" in
+              added)
+                git add votes/ledger.json votes/counts.json
+                git commit -m "Registra voto #$ISSUE_NUMBER"
+                if git push origin HEAD:main; then
+                  reason=completed
+                  break
+                fi
+                ;;
+              recorded)
+                reason=completed
+                break
+                ;;
+              duplicate|invalid)
+                echo "$outcome"
+                reason=not_planned
+                break
+                ;;
+              *) exit 1 ;;
+            esac
+          done
+          test -n "${reason:-}" || exit 1
+          gh api --method PATCH "repos/$GITHUB_REPOSITORY/issues/$ISSUE_NUMBER" -f state=closed -f state_reason="$reason" --silent

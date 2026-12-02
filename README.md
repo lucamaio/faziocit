@@ -23,6 +23,10 @@ Il caricamento da browser accetta file fino a 25 MiB. La galleria visualizza JPG
 
 La Galleria include anche le immagini caricate nella cartella principale del repository. Se due file hanno lo stesso nome, viene mostrato quello nella cartella dedicata `public/media/immagini`.
 
+## Votare citazioni e foto
+
+Seleziona **Vota** sotto una citazione o un’immagine, poi conferma con **Create** su GitHub. I voti sono pubblici su GitHub ed è conteggiato un voto per account per ogni contenuto. La pagina aggiorna i conteggi al ritorno da GitHub. **Ordina per voti** mostra le foto più votate per prime e ordina le citazioni all’interno di ogni mese.
+
 ## Riscontro della migrazione
 
 | Pagina Google Sites | Contenuto riscontrato |

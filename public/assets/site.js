@@ -1,4 +1,5 @@
 import { normalizeSearch, proposalUrl } from './proposal.js';
+import { photoVote, quoteVote, voteCountsUrl, voteUrl } from './vote.js';
 
 const get = (id) => document.getElementById(id);
 const months = Array.from({ length: 12 }, (_, index) => {
@@ -18,6 +19,9 @@ const pageYear = document.body.dataset.pageYear;
 const collections = get('collections');
 let records = [];
 let gallery = [];
+let voteCounts = {};
+let votesAvailable = false;
+let ranked = false;
 
 function element(tag, className, value) {
   const node = document.createElement(tag);
@@ -43,6 +47,32 @@ function wordMatch(query, index) {
   return !query || query.split(' ').every((word) => index.includes(word));
 }
 
+function voteCount(target) {
+  const count = voteCounts[target];
+  return Number.isSafeInteger(count) && count > 0 ? count : 0;
+}
+
+function voteLabel(target) {
+  const count = voteCount(target);
+  return votesAvailable ? `${count} ${count === 1 ? 'voto' : 'voti'}` : '';
+}
+
+function voteControl(target, name) {
+  const link = element('a', 'vote-control');
+  link.href = voteUrl(target);
+  link.target = '_blank';
+  link.rel = 'noopener';
+  link.setAttribute('aria-label', `Vota su GitHub: ${name}`);
+  link.dataset.voteTarget = target;
+  const heart = element('span', 'vote-heart', '♡');
+  heart.setAttribute('aria-hidden', 'true');
+  const count = element('span', 'vote-count', voteLabel(target));
+  count.id = `conteggio-${encodeURIComponent(target)}`;
+  link.setAttribute('aria-describedby', count.id);
+  link.append(heart, element('span', '', 'Vota'), count);
+  return link;
+}
+
 function quoteCard(record) {
   const card = element('article', 'quote-card');
   card.id = record.id;
@@ -63,7 +93,7 @@ function quoteCard(record) {
     proposal.setAttribute('aria-label', `Proposta GitHub ${record.issue}`);
     meta.append(proposal);
   }
-  card.append(meta);
+  card.append(meta, voteControl(quoteVote(record), record.text));
   return card;
 }
 
@@ -77,7 +107,7 @@ function renderArchive() {
 
   clear.hidden = !(search.value || year || month);
   if (collections) {
-    collections.hidden = Boolean(filtered || linkedQuote);
+    collections.hidden = Boolean(filtered || linkedQuote || ranked);
     if (!collections.hidden) {
       archiveStatus.textContent = 'Scegli un anno o cerca in tutto l’archivio.';
       archiveResults.replaceChildren();
@@ -91,7 +121,8 @@ function renderArchive() {
       (!month || month === quoteMonth) && wordMatch(query, record.searchIndex);
   });
 
-  archiveStatus.textContent = filtered || linkedQuote ? `${countQuotes(matches.length)} ${matches.length === 1 ? 'trovata' : 'trovate'}` : 'Dalle più recenti alle più lontane';
+  archiveStatus.textContent = filtered || linkedQuote ? `${countQuotes(matches.length)} ${matches.length === 1 ? 'trovata' : 'trovate'}` :
+    ranked ? 'Citazioni ordinate per voti all’interno di ogni mese' : 'Dalle più recenti alle più lontane';
   if (!matches.length) {
     archiveResults.replaceChildren(element('p', 'empty', 'Nessuna citazione corrisponde alla ricerca. Prova con un’altra parola o cambia i filtri.'));
     return;
@@ -118,8 +149,9 @@ function renderArchive() {
       section.append(heading);
     }
     for (const [period, entries] of periods) {
+      if (ranked) entries.sort((a, b) => voteCount(quoteVote(b)) - voteCount(quoteVote(a)));
       const details = element('details', 'month');
-      details.open = first || filtered || entries.some((record) => record.id === target);
+      details.open = first || filtered || entries.some((record) => record.id === target || (ranked && voteCount(quoteVote(record)) > 0));
       first = false;
       const summary = element('summary');
       summary.append(element('span', 'month-title', period === 'undated' ? 'Citazioni senza data' : monthName(period)), element('span', 'month-count', countQuotes(entries.length)));
@@ -231,6 +263,9 @@ function setupFeatured() {
 }
 
 function galleryCard(record) {
+  const item = element('article', 'gallery-item');
+  const target = photoVote(record);
+  item.id = target;
   const card = element('button', 'gallery-card');
   card.type = 'button';
   const thumb = element('span', 'gallery-thumb');
@@ -254,12 +289,14 @@ function galleryCard(record) {
     get('image-transcript').hidden = !record.transcript;
     get('image-dialog').showModal();
   });
-  return card;
+  item.append(card, voteControl(target, record.title));
+  return item;
 }
 
 function renderGallery() {
   const query = normalizeSearch(gallerySearch.value);
   const matches = gallery.filter((item) => wordMatch(query, item.searchIndex));
+  if (ranked) matches.sort((a, b) => voteCount(photoVote(b)) - voteCount(photoVote(a)));
   get('gallery-status').textContent = `${matches.length} ${matches.length === 1 ? 'illustrazione' : 'illustrazioni'}`;
   get('gallery-results').replaceChildren(...(matches.length ? matches.map(galleryCard) : [element('p', 'empty', 'Nessuna vignetta corrisponde alla ricerca.')]));
 }
@@ -301,7 +338,7 @@ async function loadJson(url, options) {
   return response.json();
 }
 
-function watchMedia(key, render, showError) {
+function watchUpdates(read, render, showError, refreshLink) {
   const refreshInterval = 10_000;
   const uploadWindow = 180_000;
   let previous;
@@ -312,9 +349,7 @@ function watchMedia(key, render, showError) {
 
   function refresh() {
     if (pending) return;
-    pending = loadJson('data/media.json', { cache: 'no-store' }).then((catalog) => {
-      const items = catalog[key];
-      if (!Array.isArray(items)) throw new Error('Catalogo non disponibile.');
+    pending = read().then((items) => {
       const signature = JSON.stringify(items);
       if (signature === previous) return;
       render(items);
@@ -338,7 +373,8 @@ function watchMedia(key, render, showError) {
     }, refreshInterval);
   }
 
-  document.querySelector('[data-media-upload]')?.addEventListener('click', () => {
+  document.addEventListener('click', (event) => {
+    if (!event.target.closest?.(refreshLink)) return;
     uploadOpened = true;
     pollUntil = Date.now() + uploadWindow;
     schedule();
@@ -357,6 +393,49 @@ function watchMedia(key, render, showError) {
     if (event.persisted) refresh();
   });
   refresh();
+}
+
+function watchMedia(key, render, showError) {
+  watchUpdates(async () => {
+    const catalog = await loadJson('data/media.json', { cache: 'no-store' });
+    if (!Array.isArray(catalog[key])) throw new Error('Catalogo non disponibile.');
+    return catalog[key];
+  }, render, showError, '[data-media-upload]');
+}
+
+function setupVotes() {
+  const toolbar = element('div', 'vote-toolbar');
+  const instructions = element('p', '', 'I voti sono pubblici su GitHub. Seleziona Vota e conferma con Create.');
+  const sort = element('button', 'vote-control', 'Ordina per voti');
+  sort.type = 'button';
+  sort.disabled = true;
+  sort.setAttribute('aria-pressed', 'false');
+  toolbar.append(instructions, sort);
+  const anchor = search ? archiveStatus.closest('.results-bar') : get('gallery-status');
+  anchor.before(toolbar);
+  const redraw = search ? renderArchive : renderGallery;
+
+  sort.addEventListener('click', () => {
+    ranked = !ranked;
+    sort.setAttribute('aria-pressed', String(ranked));
+    redraw();
+  });
+  watchUpdates(async () => {
+    const version = Math.floor(Date.now() / 15_000);
+    const counts = await loadJson(`${voteCountsUrl}?v=${version}`, { cache: 'no-store' });
+    if (!counts || typeof counts !== 'object' || Array.isArray(counts)) throw new Error('Conteggi non disponibili.');
+    return counts;
+  }, (counts) => {
+    voteCounts = counts;
+    votesAvailable = true;
+    sort.disabled = false;
+    if (ranked) redraw();
+    else {
+      for (const link of document.querySelectorAll('[data-vote-target]')) {
+        link.querySelector('.vote-count').textContent = voteLabel(link.dataset.voteTarget);
+      }
+    }
+  }, () => {}, '[data-vote-target]');
 }
 
 for (const button of document.querySelectorAll('[data-propose]')) {
@@ -409,10 +488,14 @@ if (gallerySearch) {
     watchMedia('images', (images) => {
       gallery = [...images, ...original].map((item) => ({ ...item, searchIndex: normalizeSearch(`${item.title} ${item.transcript ?? ''}`) }));
       renderGallery();
+      const linked = gallery.find((item) => location.hash === `#${encodeURIComponent(photoVote(item))}`);
+      if (linked) get(photoVote(linked))?.scrollIntoView();
     }, showError);
     gallerySearch.addEventListener('input', renderGallery);
   }).catch(showError);
 }
+
+if (search || gallerySearch) setupVotes();
 
 if (get('songs-status')) {
   watchMedia('songs', renderSongs, () => {
