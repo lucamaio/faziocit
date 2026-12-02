@@ -2,6 +2,9 @@ import { normalizeSearch, proposalUrl } from './proposal.js';
 import { authorKey, authorOptions } from './authors.js';
 import { chronological, availableYears, yearHref } from './archive-order.js';
 import { createGalleryViewer, imageSource } from './gallery-viewer.js';
+import { applyChanges } from './quote-changes.js';
+import { createQuoteEditor } from './quote-editor.js';
+import { installSpelling } from './spelling.js';
 import { photoVote, quoteVote, voteCountsUrl, voteUrl } from './vote.js?v=2';
 
 const get = (id) => document.getElementById(id);
@@ -23,6 +26,7 @@ const pageYear = document.body.dataset.pageYear;
 const collections = get('collections');
 const searchPage = document.body.hasAttribute('data-search-page');
 let records = [];
+const quoteEditor = search ? createQuoteEditor() : null;
 let gallery = [];
 let visibleGallery = [];
 const galleryViewer = gallerySearch ? createGalleryViewer(get('image-dialog')) : null;
@@ -100,7 +104,14 @@ function quoteCard(record) {
     proposal.setAttribute('aria-label', `Proposta GitHub ${record.issue}`);
     meta.append(proposal);
   }
-  card.append(meta, voteControl(quoteVote(record), record.text));
+  const actions=element('div','quote-actions');
+  actions.append(voteControl(quoteVote(record), record.text));
+  for(const [operation,label] of [['edit','Modifica'],['delete','Elimina']]){
+    const button=element('button','quote-manage'+(operation==='delete'?' quote-remove':''),label);
+    button.type='button';button.title='Richiede autorizzazione del proprietario su GitHub';
+    button.addEventListener('click',()=>quoteEditor.open(record,operation,button));actions.append(button);
+  }
+  card.append(meta,actions);
   return card;
 }
 
@@ -199,7 +210,7 @@ function resetFilters() {
 function setupArchive(data) {
   records = data.filter((record) => !pageYear || record.period?.slice(0, 4) === pageYear).map((record) => ({
     ...record,
-    searchIndex: normalizeSearch([record.text, record.credit, record.note, record.date, record.original, record.feature?.text, labelDate(record)].filter(Boolean).join(' ')),
+    searchIndex: normalizeSearch([record.text, record.credit, record.note, record.date, record.revision ? null : record.original, record.feature?.text, labelDate(record)].filter(Boolean).join(' ')),
   })).sort(chronological);
 
   if (yearFilter) {
@@ -465,6 +476,7 @@ for (const button of document.querySelectorAll('[data-close]')) {
   button.addEventListener('click', () => get(button.dataset.close).close());
 }
 const proposalForm = get('proposal-form');
+installSpelling(proposalForm.elements.text);
 const formError = get('form-error');
 proposalForm.addEventListener('input', () => { formError.hidden = true; });
 proposalForm.addEventListener('submit', (event) => {
@@ -505,7 +517,7 @@ if(yearsMenu){
  yearsMenu.addEventListener('keydown',e=>{if(e.key==='Escape'&&yearsMenu.open){yearsMenu.open=false;yearsMenu.querySelector('summary').focus();}});
  yearsMenu.addEventListener('focusout',e=>{if(e.relatedTarget&&!yearsMenu.contains(e.relatedTarget))yearsMenu.open=false;});
 }
-const archivePromise=Promise.all([loadJson('data/archive.json'),loadJson('data/community.json')]).then(([a,c])=>[...a,...c]);
+const archivePromise=Promise.all([loadJson('data/archive.json'),loadJson('data/community.json'),loadJson('data/changes.json')]).then(([a,c,changes])=>applyChanges([...a,...c],changes));
 archivePromise.then(data=>{updateYearNavigation(data);setupYears(data);}).catch(()=>{if(get('years-total'))get('years-total').textContent='Conteggi non disponibili; puoi comunque aprire le raccolte.';});
 if (search) {
   const openLegacyGallery = () => {

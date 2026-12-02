@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { photoVote, quoteVote, voteTitle } from '../public/assets/vote.js';
+import { applyChanges } from '../public/assets/quote-changes.js';
 
 export function applyVote(event, targets, ledger) {
   const issue = event.issue;
@@ -30,7 +31,7 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
   const root = new URL('../', import.meta.url);
   const read = (file) => JSON.parse(readFileSync(new URL(file, root), 'utf8'));
   const save = (file, value) => writeFileSync(new URL(file, root), `${JSON.stringify(value, null, 2)}\n`);
-  const quotes = [...read('public/data/archive.json'), ...read('public/data/community.json')];
+  const quotes = applyChanges([...read('public/data/archive.json'), ...read('public/data/community.json')],read('public/data/changes.json'));
   const photos = [...read('public/data/gallery.json'), ...read('public/data/media.json').images];
   const targets = new Set([...quotes.map(quoteVote), ...photos.map(photoVote)]);
   const ledger = read('votes/ledger.json');

@@ -57,3 +57,7 @@ Il ramo `main` pubblica la cartella `public` con GitHub Actions. Con Node.js 20+
 ### Navigazione dell’archivio
 
 La pagina `cerca.html` offre la ricerca globale per testo, anno, mese e autore; `anni.html` elenca le annate, comprese quelle ancora vuote. Le citazioni sono raggruppate per anno e mese in ordine cronologico, con le voci senza data alla fine. L’ordinamento per voti agisce soltanto all’interno del mese. Tutte le pagine condividono la stessa navigazione.
+
+### Modificare ed eliminare citazioni
+
+Usa Modifica o Elimina sulle schede dell’archivio. La richiesta va confermata su GitHub con l’account proprietario: il workflow rifiuta gli altri account. Le modifiche sono registrate in `public/data/changes.json`; le fonti originali restano immutate e le citazioni eliminate non compaiono nell’archivio pubblico, ricerca o Wrapped. Il correttore usa il dizionario nativo del browser e una lista locale di errori comuni, con suggerimenti facoltativi. Nessuna frase viene inviata a servizi esterni di correzione.

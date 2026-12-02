@@ -133,7 +133,7 @@ for(const name of ['index','2025','2026','2027','galleria','canzoni','wrapped','
  assert.ok(html.includes('class="nav-years"'));
  assert.ok(html.includes('href="cerca.html"'));
  assert.ok(html.includes('href="anni.html"'));
- assert.ok(html.includes('site.css?v=11'));
+ assert.ok(/site\.css\?v=\d+/.test(html));
  if(['index','2025','2026','2027','cerca'].includes(name)){assert.ok(html.includes('search-panel-filters'));assert.ok(html.includes('id="author-filter"'));}
 }
 console.log('Navigazione e ordinamento verificati.');
@@ -145,3 +145,27 @@ assert.equal(nextPhotoIndex(0,-1,3),0);
 assert.equal(nextPhotoIndex(1,1,3),2);
 assert.equal(nextPhotoIndex(2,1,3),2);
 console.log('Galleria: navigazione e download verificati.');
+
+
+const {applyChanges,changeUrl,readChange,changeTitle}=await import('../public/assets/quote-changes.js');
+const {applyChangeRequest}=await import('./changes.mjs');
+const {spellingSuggestions}=await import('../public/assets/spelling.js');
+const modifications=read('changes');
+assert.ok(Array.isArray(modifications));
+assert.equal(new Set(modifications.map(c=>c.issue)).size,modifications.length);
+const example={id:'cit-test',text:'perchè',date:null,period:'2025-01',credit:'FF'};
+const edit={id:example.id,revision:0,operation:'edit',text:'perché',date:'',period:'2025-01',credit:'FF',note:''};
+const editBody=changeUrl(edit).searchParams.get('body');
+assert.equal(readChange(editBody).text,'perché');
+const owner=repository.split('/')[0],request={issue:{number:900,title:changeTitle,state:'open',html_url:'https://github.com/'+repository+'/issues/900',user:{login:owner,id:1},body:editBody},sender:{login:owner,id:1}};
+const log=applyChangeRequest(request,[example],[]);
+assert.equal(applyChanges([example],log)[0].text,'perché');
+assert.equal(applyChanges([example],log)[0].revision,900);
+assert.throws(()=>applyChangeRequest({...request,sender:{login:'other',id:2}},[example],[]));
+assert.equal(applyChangeRequest(request,[example],log),log);
+const deletion={...request,issue:{...request.issue,number:901,html_url:'https://github.com/'+repository+'/issues/901',body:changeUrl({id:example.id,revision:900,operation:'delete'}).searchParams.get('body')}};
+assert.equal(applyChanges([example],applyChangeRequest(deletion,[example],log)).length,0);
+assert.throws(()=>applyChangeRequest({...deletion,issue:{...deletion.issue,body:changeUrl({id:example.id,revision:0,operation:'delete'}).searchParams.get('body')}},[example],log));
+assert.equal(spellingSuggestions('perchè e sopratutto')[0].replacement,'perché');
+assert.equal(spellingSuggestions('jo sugnu').length,0);
+console.log('Gestione citazioni e suggerimenti ortografici verificati.');

@@ -1,4 +1,5 @@
 import { buildWrapped } from './wrapped-data.js';
+import { applyChanges } from './quote-changes.js';
 import { voteCountsUrl, quoteVote, voteUrl } from './vote.js?v=2';
 
 const get=id=>document.getElementById(id);
@@ -143,9 +144,9 @@ share.addEventListener('click',async()=>{
 });
 async function init(){
   const votes=json(voteCountsUrl+'?v='+Math.floor(Date.now()/15000)).then(v=>v&&typeof v==='object'&&!Array.isArray(v)?v:null).catch(()=>null);
-  const [archive,community]=await Promise.all([json('data/archive.json'),json('data/community.json')]);
+  const [archive,community,changes]=await Promise.all([json('data/archive.json'),json('data/community.json'),json('data/changes.json')]);
   if(!Array.isArray(archive)||!Array.isArray(community))throw Error('Archivio non valido');
-  records=[...archive,...community];
+  records=applyChanges([...archive,...community],changes);
   counts=await votes;
   const years=[...new Set(['2025','2026','2027',...records.map(r=>r.period?.slice(0,4)).filter(Boolean)])].sort((a,b)=>b.localeCompare(a));
   const preferred=new URLSearchParams(location.search).get('anno');

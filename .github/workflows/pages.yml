@@ -23,6 +23,9 @@ jobs:
     if: >-
       github.ref == 'refs/heads/main' && (
         (github.event_name == 'workflow_dispatch' && inputs.proposta != '') ||
+        (github.event_name == 'issues' && github.event.action == 'opened' && github.event.issue.state == 'open' &&
+         github.event.issue.title == 'Gestione citazione FazioCit' &&
+         github.event.issue.user.login == github.repository_owner && github.event.sender.login == github.repository_owner && github.event.issue.user.id == github.event.sender.id) ||
         (github.event_name == 'issues' && github.event.issue.state == 'open' &&
          github.event.issue.title == 'Proposta di citazione' &&
          github.event.sender.login == github.repository_owner &&
@@ -56,13 +59,17 @@ jobs:
             proposal_file=$(mktemp)
             gh api "repos/$GITHUB_REPOSITORY/issues/$ISSUE_NUMBER" > "$proposal_file"
           fi
-          node scripts/moderate.mjs "$proposal_file" "$ISSUE_NUMBER"
+          if [[ "$GITHUB_EVENT_NAME" == "issues" ]] && [[ "$(jq -r .issue.title "$proposal_file")" == "Gestione citazione FazioCit" ]]; then
+            node scripts/changes.mjs "$proposal_file"
+          else
+            node scripts/moderate.mjs "$proposal_file" "$ISSUE_NUMBER"
+          fi
           node scripts/check.mjs
-          if ! git diff --quiet -- public/data/community.json; then
+          if ! git diff --quiet -- public/data/community.json public/data/changes.json; then
             git config user.name 'github-actions[bot]'
             git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-            git add public/data/community.json
-            git commit -m "Approva citazione #$ISSUE_NUMBER"
+            git add public/data/community.json public/data/changes.json
+            git commit -m "Aggiorna archivio citazioni #$ISSUE_NUMBER"
             git push origin HEAD:main
           fi
           echo "issue=$ISSUE_NUMBER" >> "$GITHUB_OUTPUT"
