@@ -477,9 +477,13 @@ if (search) {
   if (!openLegacyGallery()) {
     Promise.all([loadJson('data/archive.json'), loadJson('data/community.json')]).then(([archive, community]) => {
       setupArchive([...archive, ...community]);
-      if (collections) setupFeatured();
+      if (collections) {
+        setupFeatured();
+        if (document.body.classList.contains('home-page')) import('./home.js?v=1').then(({setupHome})=>setupHome(records)).catch(()=>{get('home-data-status').textContent='Le sezioni di scoperta non sono disponibili. Puoi comunque usare l’archivio.';});
+      }
     }).catch(() => {
       archiveStatus.textContent = 'Impossibile caricare l’archivio. Ricarica la pagina per riprovare.';
+      if(get('home-data-status')) get('home-data-status').textContent='Impossibile caricare le citazioni. Ricarica la pagina.';
     });
   }
 }

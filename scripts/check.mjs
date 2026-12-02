@@ -99,3 +99,11 @@ for (const year of ['2025','2026','2027']) {
 assert.equal(buildWrapped(combined, 2025, {}).selected[0].kind,'editorial');
 assert.equal(cleanProposal({text:'Citazione di prova',date:'2027-01-01',credit:'',note:''}).date,'2027-01-01');
 console.log('FazioCit Wrapped verificato.');
+
+const {homeData}=await import('../public/assets/home-data.js');
+const home=homeData(combined,'2026-12-02');
+assert.equal(home.total,combined.length);
+assert.equal(Object.values(home.monthly).flat().reduce((s,n)=>s+n,0),combined.filter(r=>r.period).length);
+assert.equal(homeData([...combined].reverse(),'2026-12-02').daily.id,home.daily.id);
+assert.equal(homeData([],'2026-12-02').daily,null);
+console.log('Homepage verificata.');

@@ -8,9 +8,10 @@
   <title>FazioCit · Archivio delle citazioni</title>
   <link rel="icon" href="assets/icon.svg?v=3" type="image/svg+xml">
   <link rel="stylesheet" href="assets/site.css?v=8">
-  <script type="module" src="assets/site.js?v=8"></script>
+  <link rel="stylesheet" href="assets/home.css?v=1">
+  <script type="module" src="assets/site.js?v=9"></script>
 </head>
-<body>
+<body class="home-page">
   <a class="skip" href="#archivio">Vai all’archivio</a>
   <header class="top" id="inizio">
     <div class="wrap top-inner">
@@ -29,16 +30,15 @@
   </header>
 
   <main>
-    <section class="hero" aria-labelledby="titolo">
+    <section class="hero home-hero" aria-labelledby="titolo">
       <div class="wrap hero-layout">
         <div class="hero-copy">
-          <p class="eyebrow">L’archivio delle citazioni</p>
-          <h1 id="titolo">Fazio<em>Cit.</em></h1>
-          <p class="hero-description">Frasi memorabili, dialoghi improbabili e teorie rivoluzionarie, mese per mese.</p>
+          <p class="eyebrow"><span class="home-dot" aria-hidden="true"></span> L’archivio delle grandi battute · Dal 2025</p>
+          <h1 id="titolo">Fazio<em>Cit.</em><span class="home-headline">Le parole passano.<br>Le citazioni restano.</span></h1>
+          <p class="hero-description">Dialoghi improbabili, teorie rivoluzionarie e momenti irripetibili. Un universo di frasi da rileggere, votare e tramandare.</p>
           <div class="hero-actions">
             <a class="button button-accent" href="#archivio">Esplora l’archivio</a>
-            <a class="hero-link" href="galleria.html">Guarda le vignette</a>
-            <a class="button button-quiet" href="wrapped.html">Scopri FazioCit Wrapped ↗</a>
+            <a class="button button-quiet" href="#scopri">Lasciati sorprendere ✦</a>
           </div>
         </div>
         <div class="spotlight" aria-label="Citazioni in evidenza">
@@ -62,11 +62,22 @@
       </div>
     </section>
 
-    <section class="wrap wrapped-promo" aria-labelledby="wrapped-promo-title"><div><p class="wrapped-kicker">Il meglio di ogni anno</p><h2 id="wrapped-promo-title">Un anno. Mille battute.</h2><p>Rivivi le citazioni, i mesi più memorabili e le preferite della community.</p></div><a class="button button-quiet" href="wrapped.html">Apri Wrapped</a></section>
+    <section class="wrap home-stats" aria-label="L’archivio in numeri">
+  <div><strong id="home-total">—</strong><span>Citazioni in archivio</span></div><div><strong id="home-periods">—</strong><span>Mesi raccontati</span></div><div><strong id="home-years">—</strong><span>Annate con citazioni</span></div><a href="2027.html"><span class="home-kicker">Prossimo capitolo</span><strong>2027 ↗</strong></a>
+</section>
+<section class="wrap home-section" id="scopri" aria-labelledby="discover-title">
+  <div class="home-head"><div><p class="home-kicker">01 / Da non perdere</p><h2 id="discover-title">Il mondo di FazioCit.</h2></div><p>Ogni visita può raccontarti qualcosa di diverso.</p></div>
+  <div class="home-bento">
+    <article class="home-tile home-daily"><div class="home-tile-top"><span class="home-kicker">La citazione del giorno</span><span id="home-day" class="home-chip"></span></div><div aria-live="polite"><span class="home-quote-mark" aria-hidden="true">“</span><blockquote id="home-daily-quote">Caricamento…</blockquote><p id="home-daily-meta"></p></div><div class="home-actions"><a id="home-daily-link" class="home-inline" href="#archivio">Apri citazione ↗</a><button type="button" class="home-plain-button" id="home-copy" disabled>Copia frase</button></div><p id="home-copy-status" role="status"></p></article>
+    <article class="home-tile home-wraptile"><div class="home-tile-top"><span class="home-kicker">FazioCit Wrapped</span><span aria-hidden="true" class="home-symbol">✳</span></div><div><p class="home-display" aria-hidden="true">25 / 26</p><h3>Un anno.<br>Infinite battute.</h3><p>Le migliori citazioni e i momenti memorabili di ogni annata.</p></div><div class="home-actions"><a class="button button-quiet" href="wrapped.html?anno=2026">Wrapped 2026 ↗</a><a href="wrapped.html?anno=2025">2025 ↗</a><a href="wrapped.html?anno=2027">2027 ↗</a></div></article>
+    <article class="home-tile home-shuffle"><div class="home-tile-top"><span class="home-kicker">Fazio shuffle</span><span class="home-symbol" aria-hidden="true">⇄</span></div><h3>La prossima battuta? A sorpresa.</h3><div aria-live="polite"><blockquote id="home-random-quote">Premi Mescola per scoprire una frase dall’archivio.</blockquote><p id="home-random-meta"></p></div><div class="home-actions"><button type="button" id="home-shuffle" class="button button-dark" disabled>Mescola ⇄</button><a id="home-random-link" class="home-inline" href="#archivio" hidden>Apri citazione ↗</a></div></article>
+    <article class="home-tile home-memory"><div class="home-tile-top"><span class="home-kicker">La macchina del tempo</span><span class="home-symbol" aria-hidden="true">◷</span></div><h3 id="home-memory-heading">Accadde oggi.</h3><blockquote id="home-memory-quote">Cerchiamo nei ricordi…</blockquote><p id="home-memory-meta"></p><a id="home-memory-link" class="home-inline" href="#archivio">Esplora il passato ↗</a></article>
+  </div><p id="home-data-status" role="status"></p>
+</section>
 
     <section class="archive wrap" id="archivio" aria-labelledby="archivio-titolo">
       <div class="section-header">
-        <h2 id="archivio-titolo">Archivio</h2>
+        <div><p class="home-kicker">02 / Tutte le citazioni</p><h2 id="archivio-titolo">L’archivio.</h2></div>
         <p id="archive-total" class="archive-total"></p>
       </div>
       <div class="filter-bar">
@@ -92,7 +103,10 @@
       <div id="archive-results"></div>
       <noscript><p>Attiva JavaScript per usare la ricerca o <a href="data/archive.json">apri l’archivio completo</a>.</p></noscript>
     </section>
-
+<section class="wrap home-section" aria-labelledby="timeline-title"><div class="home-head"><div><p class="home-kicker">03 / Frequenza delle battute</p><h2 id="timeline-title">Un anno, mese per mese.</h2></div><label class="home-year">Anno <select id="home-year" disabled><option>—</option></select></label></div><p id="home-timeline-note">Seleziona un mese per aprire la relativa raccolta.</p><div class="home-month-grid" id="home-month-grid"></div></section>
+<section class="wrap home-section" aria-labelledby="latest-title"><div class="home-head"><div><p class="home-kicker">04 / Dall’archivio</p><h2 id="latest-title">Le date più recenti.</h2></div><a href="#archivio" class="home-inline">Tutte le citazioni ↗</a></div><div id="home-latest" class="home-latest"><p>Caricamento…</p></div></section>
+<section class="wrap home-section" aria-labelledby="universe-title"><div class="home-head"><div><p class="home-kicker">05 / Oltre le parole</p><h2 id="universe-title">L’universo Fazio.</h2></div><p>Le citazioni prendono vita anche in immagini e musica.</p></div><div class="home-media-grid"><a class="home-media home-gallery" href="galleria.html"><div class="home-gallery-img" aria-hidden="true"><img src="assets/gallery/gallery-03.webp" alt="" width="1280" height="861" loading="lazy"><img src="assets/gallery/gallery-05.webp" alt="" width="1280" height="861" loading="lazy"><img src="assets/gallery/gallery-01.webp" alt="" width="972" height="1280" loading="lazy"></div><div><p class="home-kicker">Visual archive</p><h3>La galleria. ↗</h3><p>Vignette, illustrazioni e reperti.</p></div></a><a class="home-media home-songs" href="canzoni.html"><div class="home-vinyl" aria-hidden="true"><span>FC</span></div><div><p class="home-kicker">Sound archive</p><h3>La colonna sonora. ↗</h3><p>Le canzoni di FazioCit.</p></div></a></div></section>
+<section class="wrap home-contribute"><div><p class="home-kicker">Il prossimo capitolo lo scrivi tu.</p><h2>Hai sentito qualcosa<br>di memorabile?</h2><p>Non lasciare che vada perduto. Contribuisci all’archivio.</p></div><button class="button button-quiet" type="button" data-propose>+ Proponi una citazione</button></section>
   </main>
 
   <footer class="footer">
