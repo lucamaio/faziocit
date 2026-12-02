@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#2a0d13">
+  <meta name="description" content="Ogni anno, un nuovo capitolo di FazioCit.">
+  <title>Anni · FazioCit</title>
+  <link rel="icon" href="assets/icon.svg?v=3" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/site.css?v=11">
+  <script type="module" src="assets/site.js?v=11"></script>
+</head>
+<body data-years-page="true">
+  <a class="skip" href="#contenuto">Vai al contenuto</a>
+  <header class="top" id="inizio">
+    <div class="wrap top-inner">
+      <a class="brand" href="./" aria-label="FazioCit, inizio"><span class="brand-mark" aria-hidden="true">“</span><span>Fazio<span class="brand-tail">Cit</span></span></a>
+      <nav class="nav" aria-label="Navigazione principale">
+        <a href="./">Home</a>
+        <a href="cerca.html">Cerca</a>
+        <details class="nav-years" data-current="true">
+          <summary>Anni <svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m4 6 4 4 4-4"/></svg></summary>
+          <div class="nav-years-panel">
+            <a href="anni.html" aria-current="page">Tutti gli anni</a>
+            <div class="nav-years-list" id="nav-year-list"><a href="2025.html">2025</a><a href="2026.html">2026</a><a href="2027.html">2027</a></div>
+          </div>
+        </details>
+        <a href="galleria.html">Galleria</a>
+        <a href="canzoni.html">Canzoni</a>
+        <a class="nav-wrapped" href="wrapped.html">Wrapped</a>
+      </nav>
+      <button class="button button-quiet" type="button" data-propose><span class="plus" aria-hidden="true">+</span><span>Proponi<span class="desktop-label"> una citazione</span></span></button>
+    </div>
+  </header>
+  <main id="contenuto">
+    <section class="hero section-hero page-intro"><div class="wrap section-hero-inner"><p class="eyebrow">FazioCit / Archivio</p><h1>Anni<em>.</em></h1><p>Ogni anno, un nuovo capitolo di FazioCit.</p></div></section>
+    <section class="wrap archive" aria-labelledby="years-title">
+ <div class="section-header"><div><p class="eyebrow years-eyebrow">Le raccolte</p><h2 id="years-title">Tutte le annate</h2></div><p id="years-total" role="status">Caricamento…</p></div>
+ <div id="years-grid" class="years-grid"><article class="year-tile"><h3>2025</h3><a href="2025.html">Apri raccolta ↗</a><a href="wrapped.html?anno=2025">Wrapped ↗</a></article><article class="year-tile"><h3>2026</h3><a href="2026.html">Apri raccolta ↗</a><a href="wrapped.html?anno=2026">Wrapped ↗</a></article><article class="year-tile"><h3>2027</h3><a href="2027.html">Apri raccolta ↗</a><a href="wrapped.html?anno=2027">Wrapped ↗</a></article></div>
+ <p class="years-undated" id="years-undated" hidden><a href="cerca.html?anno=undated">Esplora anche le citazioni senza data ↗</a></p>
+ <noscript><p>Le raccolte sono disponibili dai collegamenti qui sopra.</p></noscript>
+</section>
+  </main>
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <a class="brand" href="./" aria-label="FazioCit, inizio"><span class="brand-mark" aria-hidden="true">“</span><span>Fazio<span class="brand-tail">Cit</span></span></a>
+      <div class="footer-links">
+        <a href="https://github.com/lucamaio/faziocit">GitHub</a>
+        <button class="text-button" type="button" data-propose>Proponi una citazione</button>
+      </div>
+    </div>
+  </footer>
+  <dialog id="propose-dialog" aria-labelledby="propose-title">
+    <div class="dialog-header">
+      <h2 id="propose-title">Proponi una citazione</h2>
+      <button class="close-button" type="button" data-close="propose-dialog" aria-label="Chiudi">×</button>
+    </div>
+    <p class="dialog-description">Invia con GitHub. Le citazioni inviate dall’account proprietario vengono pubblicate automaticamente. Le altre proposte attendono approvazione.</p>
+    <form id="proposal-form">
+      <label>Testo della citazione <textarea name="text" required minlength="3" maxlength="500" rows="3" placeholder="Scrivi la frase esatta…"></textarea></label>
+      <div class="form-row">
+        <label><span>Data</span><input name="date" type="date" required min="1900-01-01" max="9999-12-31"></label>
+        <label><span>Attribuzione <small>(facoltativa)</small></span><input name="credit" maxlength="60" placeholder="Es. FF"></label>
+      </div>
+      <label>Contesto <small>(facoltativo)</small><input name="note" maxlength="160" placeholder="Es. un riferimento per capire la battuta"></label>
+      <p id="form-error" class="form-error" role="alert" hidden></p>
+      <button type="submit" class="button button-dark">Continua su GitHub</button>
+      <p class="form-help">Su GitHub seleziona <strong>Create</strong> per confermare l’invio. La segnalazione è pubblica.</p>
+    </form>
+  </dialog>
+</body>
+</html>

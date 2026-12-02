@@ -7,9 +7,9 @@
   <meta name="description" content="Le citazioni, i dialoghi e le vignette di FazioCit. Cerca nell’archivio per data o proponi una nuova citazione.">
   <title>FazioCit · Archivio delle citazioni</title>
   <link rel="icon" href="assets/icon.svg?v=3" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/site.css?v=10">
-  <link rel="stylesheet" href="assets/home.css?v=1">
-  <script type="module" src="assets/site.js?v=10"></script>
+  <link rel="stylesheet" href="assets/site.css?v=11">
+  <link rel="stylesheet" href="assets/home.css?v=2">
+  <script type="module" src="assets/site.js?v=11"></script>
 </head>
 <body class="home-page">
   <a class="skip" href="#archivio">Vai all’archivio</a>
@@ -17,13 +17,18 @@
     <div class="wrap top-inner">
       <a class="brand" href="./" aria-label="FazioCit, inizio"><span class="brand-mark" aria-hidden="true">“</span><span>Fazio<span class="brand-tail">Cit</span></span></a>
       <nav class="nav" aria-label="Navigazione principale">
-        <a href="./#archivio" aria-current="page">Archivio</a>
-        <a href="2027.html">2027</a>
-        <a href="2026.html">2026</a>
-        <a href="2025.html">2025</a>
+        <a href="./" aria-current="page">Home</a>
+        <a href="cerca.html">Cerca</a>
+        <details class="nav-years">
+          <summary>Anni <svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m4 6 4 4 4-4"/></svg></summary>
+          <div class="nav-years-panel">
+            <a href="anni.html">Tutti gli anni</a>
+            <div class="nav-years-list" id="nav-year-list"><a href="2025.html">2025</a><a href="2026.html">2026</a><a href="2027.html">2027</a></div>
+          </div>
+        </details>
         <a href="galleria.html">Galleria</a>
-        <a class="nav-wrapped" href="wrapped.html">Wrapped</a>
         <a href="canzoni.html">Canzoni</a>
+        <a class="nav-wrapped" href="wrapped.html">Wrapped</a>
       </nav>
       <button class="button button-quiet" type="button" data-propose><span class="plus" aria-hidden="true">+</span><span>Proponi<span class="desktop-label"> una citazione</span></span></button>
     </div>
@@ -78,23 +83,23 @@
     <section class="archive wrap" id="archivio" aria-labelledby="archivio-titolo">
       <div class="section-header">
         <div><p class="home-kicker">02 / Tutte le citazioni</p><h2 id="archivio-titolo">L’archivio.</h2></div>
-        <p id="archive-total" class="archive-total"></p>
+        <div class="archive-page-links"><p id="archive-total" class="archive-total"></p><a class="home-inline" href="cerca.html">Ricerca completa ↗</a><a class="home-inline" href="anni.html">Tutti gli anni ↗</a></div>
       </div>
-      <div class="filter-bar filter-bar-author">
-        <label class="search">
+      <div class="filter-bar filter-bar-author search-panel">
+  <div class="search-panel-main"><span class="search-filter-caption">Ricerca testuale</span><label class="search">
           <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="10.7" cy="10.7" r="6.3"/><path d="m16 16 4.3 4.3"/></svg>
-          <input id="quote-search" type="search" placeholder="Cerca testo, nomi o date…" aria-label="Cerca nell’archivio" autocomplete="off">
-        </label>
-        <label class="select-field"><span class="visually-hidden">Filtra per anno</span><select id="year-filter"><option value="">Tutti gli anni</option></select></label>
-        <label class="select-field"><span class="visually-hidden">Filtra per mese</span><select id="month-filter"><option value="">Tutti i mesi</option></select></label>
-        <label class="select-field author-field"><span class="visually-hidden">Filtra per autore</span><select id="author-filter" disabled><option value="">Tutti gli autori</option></select></label>
-      </div>
+          <input id="quote-search" type="search" placeholder="Cerca una frase, una parola, un ricordo…" aria-label="Cerca nell’archivio" autocomplete="off">
+        </label><span class="search-panel-hint">I risultati si aggiornano mentre scrivi.</span></div>
+  <div class="search-panel-filters"><div class="search-filter-item"><span class="search-filter-caption" aria-hidden="true">Anno</span><label class="select-field"><span class="visually-hidden">Filtra per anno</span><select id="year-filter"><option value="">Tutti gli anni</option></select></label></div>
+<div class="search-filter-item"><span class="search-filter-caption" aria-hidden="true">Mese</span><label class="select-field"><span class="visually-hidden">Filtra per mese</span><select id="month-filter"><option value="">Tutti i mesi</option></select></label></div>
+<div class="search-filter-item"><span class="search-filter-caption" aria-hidden="true">Autore</span><label class="select-field author-field"><span class="visually-hidden">Filtra per autore</span><select id="author-filter" disabled><option value="">Tutti gli autori</option></select></label></div></div>
+</div>
       <div class="results-bar">
         <p id="archive-status" role="status">Caricamento delle citazioni…</p>
         <button class="text-button" id="clear-filters" type="button" hidden>Azzera filtri</button>
       </div>
       <div id="collections" class="collections">
-        <div class="collection-grid">
+        <div class="collection-grid" id="home-collection-grid">
           <a class="collection-card" href="2027.html"><span class="collection-year">Anno 2027</span><span class="collection-count" data-collection-count="2027"></span><span class="collection-chevron" aria-hidden="true"></span></a>
           <a class="collection-card" href="2026.html"><span class="collection-year">Anno 2026</span><span class="collection-count" data-collection-count="2026"></span><span class="collection-chevron" aria-hidden="true"></span></a>
           <a class="collection-card" href="2025.html"><span class="collection-year">Anno 2025</span><span class="collection-count" data-collection-count="2025"></span><span class="collection-chevron" aria-hidden="true"></span></a>

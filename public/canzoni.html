@@ -7,8 +7,8 @@
   <meta name="description" content="Ascolta le canzoni pubblicate su FazioCit.">
   <title>Canzoni · FazioCit</title>
   <link rel="icon" href="assets/icon.svg?v=3" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/site.css?v=4">
-  <script type="module" src="assets/site.js?v=5"></script>
+  <link rel="stylesheet" href="assets/site.css?v=11">
+  <script type="module" src="assets/site.js?v=11"></script>
 </head>
 <body>
   <a class="skip" href="#contenuto">Vai al contenuto</a>
@@ -16,13 +16,18 @@
     <div class="wrap top-inner">
       <a class="brand" href="./" aria-label="FazioCit, inizio"><span class="brand-mark" aria-hidden="true">“</span><span>Fazio<span class="brand-tail">Cit</span></span></a>
       <nav class="nav" aria-label="Navigazione principale">
-        <a href="./#archivio">Archivio</a>
-        <a href="2027.html">2027</a>
-        <a href="2026.html">2026</a>
-        <a href="2025.html">2025</a>
+        <a href="./">Home</a>
+        <a href="cerca.html">Cerca</a>
+        <details class="nav-years">
+          <summary>Anni <svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m4 6 4 4 4-4"/></svg></summary>
+          <div class="nav-years-panel">
+            <a href="anni.html">Tutti gli anni</a>
+            <div class="nav-years-list" id="nav-year-list"><a href="2025.html">2025</a><a href="2026.html">2026</a><a href="2027.html">2027</a></div>
+          </div>
+        </details>
         <a href="galleria.html">Galleria</a>
-        <a class="nav-wrapped" href="wrapped.html">Wrapped</a>
         <a href="canzoni.html" aria-current="page">Canzoni</a>
+        <a class="nav-wrapped" href="wrapped.html">Wrapped</a>
       </nav>
       <button class="button button-quiet" type="button" data-propose><span class="plus" aria-hidden="true">+</span><span>Proponi<span class="desktop-label"> una citazione</span></span></button>
     </div>

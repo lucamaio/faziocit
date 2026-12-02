@@ -53,3 +53,7 @@ Il campo `original` conserva la riga di partenza, comprese grafia, punteggiatura
 ## Sviluppo e pubblicazione
 
 Il ramo `main` pubblica la cartella `public` con GitHub Actions. Con Node.js 20+ puoi verificare dati e moderazione tramite `node scripts/check.mjs`. Per un’anteprima locale, genera il catalogo con `node scripts/media.mjs`, avvia `python -m http.server 8080 --directory public` dalla radice del repository e apri `http://localhost:8080/`.
+
+### Navigazione dell’archivio
+
+La pagina `cerca.html` offre la ricerca globale per testo, anno, mese e autore; `anni.html` elenca le annate, comprese quelle ancora vuote. Le citazioni sono raggruppate per anno e mese in ordine cronologico, con le voci senza data alla fine. L’ordinamento per voti agisce soltanto all’interno del mese. Tutte le pagine condividono la stessa navigazione.

@@ -120,3 +120,20 @@ const authorFixture=[{credit:'FF',period:'2026-01'},{credit:'F.F',period:'2025-0
 assert.equal(authorFixture.filter(r=>r.period==='2026-01'&&authorKey(r)==='author:ff').length,1);
 assert.equal(authorOptions(authorFixture).find(o=>o.value==='author:ff').count,2);
 console.log('Filtro autore verificato.');
+
+const { chronological, availableYears, yearHref }=await import('../public/assets/archive-order.js');
+const orderedArchive=[...combined].sort(chronological);
+const orderedPeriods=orderedArchive.filter(r=>r.period).map(r=>r.period);
+assert.deepEqual(orderedPeriods,[...orderedPeriods].sort());
+assert.deepEqual(availableYears([]),['2025','2026','2027']);
+assert.equal(yearHref('2027'),'2027.html');
+assert.equal(yearHref('2028'),'cerca.html?anno=2028');
+for(const name of ['index','2025','2026','2027','galleria','canzoni','wrapped','cerca','anni']){
+ const html=readFileSync(new URL(name+'.html',publicPath),'utf8');
+ assert.ok(html.includes('class="nav-years"'));
+ assert.ok(html.includes('href="cerca.html"'));
+ assert.ok(html.includes('href="anni.html"'));
+ assert.ok(html.includes('site.css?v=11'));
+ if(['index','2025','2026','2027','cerca'].includes(name)){assert.ok(html.includes('search-panel-filters'));assert.ok(html.includes('id="author-filter"'));}
+}
+console.log('Navigazione e ordinamento verificati.');
