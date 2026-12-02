@@ -7,9 +7,9 @@
   <meta name="description" content="Rivivi le migliori citazioni di ogni anno con FazioCit Wrapped.">
   <title>Wrapped · FazioCit</title>
   <link rel="icon" href="assets/icon.svg?v=3" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/site.css?v=8">
+  <link rel="stylesheet" href="assets/site.css?v=9">
   <script type="module" src="assets/site.js?v=8"></script>
-  <script type="module" src="assets/wrapped.js?v=1"></script>
+  <script type="module" src="assets/wrapped.js?v=2"></script>
 </head>
 <body>
   <a class="skip" href="#wrapped-main">Vai al contenuto</a>
@@ -35,6 +35,7 @@
     </div>
     <p id="wrapped-status" role="status">Caricamento del riepilogo…</p>
     <section id="wrapped-player" class="wrapped-player" aria-label="Riepilogo annuale" hidden>
+      <div class="wrapped-player-tools"><span id="wrapped-player-year" class="wrapped-kicker"></span><div class="wrapped-tool-buttons"><button id="wrapped-summary-jump" class="button button-quiet" type="button" hidden>Top 5</button><button id="wrapped-fullscreen" class="button button-quiet" type="button" aria-pressed="false"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M21 16v5h-5M8 21H3v-5"/></svg><span id="wrapped-fullscreen-label">Schermo intero</span></button></div></div>
       <div id="wrapped-progress" class="wrapped-progress" aria-hidden="true"></div>
       <article id="wrapped-slide" class="wrapped-slide" aria-live="polite" aria-atomic="true"></article>
       <div class="wrapped-controls">
@@ -43,6 +44,7 @@
         <button id="wrapped-next" type="button" class="button button-quiet" aria-label="Schermata successiva">Avanti →</button>
       </div>
     </section>
+    <dialog id="wrapped-fullscreen-dialog" class="wrapped-fullscreen-dialog" aria-label="Wrapped a schermo intero"></dialog>
     <div class="wrapped-bottom">
       <p id="wrapped-method">Le citazioni con voti vengono ordinate per numero di voti pubblici; le restanti sono una selezione editoriale o una scelta dall’archivio. I riepiloghi si aggiornano con le nuove citazioni e i voti.</p>
       <button id="wrapped-share" type="button" class="button button-dark" disabled>Condividi l’anno</button>
