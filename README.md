@@ -21,6 +21,8 @@ Il sito apre la pagina GitHub con il modulo compilato. GitHub gestisce l’acces
 
 Il caricamento da browser accetta file fino a 25 MiB. La galleria visualizza JPG, JPEG, PNG, WebP, GIF e AVIF. Il lettore mostra MP3, M4A, OGG, WAV e FLAC. MP3 è la scelta più compatibile per l’ascolto.
 
+La Galleria include anche le immagini caricate nella cartella principale del repository. Se due file hanno lo stesso nome, viene mostrato quello nella cartella dedicata `public/media/immagini`.
+
 ## Riscontro della migrazione
 
 | Pagina Google Sites | Contenuto riscontrato |
