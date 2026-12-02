@@ -1,1 +1,11 @@
-[]
+[
+  {
+    "id": "cit-proposta-1",
+    "text": "Da quando uso lo shampoo anticaduta non mi cadono più i capelli",
+    "date": "2026-12-02",
+    "period": "2026-12",
+    "credit": "FF",
+    "issue": 1,
+    "source": "https://github.com/lucamaio/faziocit/issues/1"
+  }
+]
