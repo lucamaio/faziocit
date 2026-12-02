@@ -4,7 +4,7 @@ export function imageFilename(record){const raw=imageSource(record).split('/').a
 
 export function nextPhotoIndex(index,delta,length){return Math.max(0,Math.min(length-1,index+delta));}
 
-export function createGalleryViewer(dialog){
+export function createGalleryViewer(dialog,manage){
  const get=id=>document.getElementById(id);
  const viewer=get('photo-viewer'),image=get('gallery-image'),title=get('image-title'),transcript=get('image-transcript');
  const prev=get('image-prev'),next=get('image-next'),counter=get('image-position');
@@ -33,6 +33,9 @@ export function createGalleryViewer(dialog){
  }
  prev.addEventListener('click',()=>move(-1));next.addEventListener('click',()=>move(1));
  fullscreen.addEventListener('click',toggleFullscreen);
+ for(const [id,operation] of [['image-rename','rename'],['image-remove','delete']]){
+  get(id).addEventListener('click',async()=>{const record=items[index];if(!record)return;await exitFullscreen();dialog.close();manage(record,operation,opener);});
+ }
  close.addEventListener('click',async()=>{await exitFullscreen();dialog.close();});
  dialog.addEventListener('keydown',e=>{
    if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;

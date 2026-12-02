@@ -1,7 +1,9 @@
 import { normalizeSearch, proposalUrl } from './proposal.js';
 import { authorKey, authorOptions } from './authors.js';
 import { chronological, availableYears, yearHref } from './archive-order.js';
-import { createGalleryViewer, imageSource } from './gallery-viewer.js';
+import { createGalleryViewer, imageSource } from './gallery-viewer.js?v=2';
+import { applyImageChanges } from './image-changes.js';
+import { createImageEditor } from './image-editor.js';
 import { applyChanges } from './quote-changes.js';
 import { createQuoteEditor } from './quote-editor.js';
 import { installSpelling } from './spelling.js';
@@ -29,7 +31,8 @@ let records = [];
 const quoteEditor = search ? createQuoteEditor() : null;
 let gallery = [];
 let visibleGallery = [];
-const galleryViewer = gallerySearch ? createGalleryViewer(get('image-dialog')) : null;
+const imageEditor = gallerySearch ? createImageEditor() : null;
+const galleryViewer = gallerySearch ? createGalleryViewer(get('image-dialog'),(record,operation,trigger)=>imageEditor.open(record,operation,trigger)) : null;
 let voteCounts = {};
 let votesAvailable = false;
 let ranked = false;
@@ -319,7 +322,14 @@ function galleryCard(record) {
   thumb.append(img);
   card.append(thumb, element('span', 'gallery-caption', record.title));
   card.addEventListener('click', () => galleryViewer.open(visibleGallery, record, card));
-  item.append(card, voteControl(target, record.title));
+  const actions=element('div','gallery-manage-actions');
+  actions.append(voteControl(target,record.title));
+  for(const [operation,label] of [['rename','Modifica titolo'],['delete','Elimina']]){
+    const button=element('button','quote-manage'+(operation==='delete'?' quote-remove':''),label);
+    button.type='button';button.title='Richiede conferma del proprietario su GitHub';
+    button.addEventListener('click',()=>imageEditor.open(record,operation,button));actions.append(button);
+  }
+  item.append(card,actions);
   return item;
 }
 
@@ -544,17 +554,33 @@ if (search) {
   }
 }
 
+if(document.body.classList.contains('home-page')){
+  loadJson('data/image-changes.json',{cache:'no-store'}).then(changes=>{
+    const removed=new Set(changes.filter(c=>c.operation==='delete').map(c=>c.target));
+    for(const img of document.querySelectorAll('.home-gallery-img img')){
+      const id=img.getAttribute('src').split('/').at(-1).replace(/\.webp$/,'');
+      if(removed.has('foto:'+id))img.remove();
+    }
+    if(removed.has('foto:gallery-20')){
+      const grain=document.querySelector('.spotlight-grain');if(grain)grain.style.backgroundImage='linear-gradient(95deg,#43111b,#4b1723),linear-gradient(0deg,#2a0d13,transparent)';
+    }
+  }).catch(()=>{});
+}
 if (gallerySearch) {
   const showError = () => {
     get('gallery-status').textContent = 'Impossibile caricare la galleria. Ricarica la pagina per riprovare.';
   };
   loadJson('data/gallery.json').then((original) => {
-    watchMedia('images', (images) => {
-      gallery = [...images, ...original].map((item) => ({ ...item, searchIndex: normalizeSearch(`${item.title} ${item.transcript ?? ''}`) }));
+    watchUpdates(async()=>{
+      const [catalog,changes]=await Promise.all([loadJson('data/media.json',{cache:'no-store'}),loadJson('data/image-changes.json',{cache:'no-store'})]);
+      if(!Array.isArray(catalog.images)||!Array.isArray(changes))throw Error('Catalogo non disponibile.');
+      return applyImageChanges([...catalog.images,...original],changes);
+    }, (images) => {
+      gallery = images.map((item) => ({ ...item, searchIndex: normalizeSearch(`${item.title} ${item.transcript ?? ''}`) }));
       renderGallery();
       const linked = gallery.find((item) => location.hash === `#${encodeURIComponent(photoVote(item))}`);
       if (linked) get(photoVote(linked))?.scrollIntoView();
-    }, showError);
+    }, showError, '[data-media-upload]');
     gallerySearch.addEventListener('input', renderGallery);
   }).catch(showError);
 }

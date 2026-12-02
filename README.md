@@ -61,3 +61,7 @@ La pagina `cerca.html` offre la ricerca globale per testo, anno, mese e autore; 
 ### Modificare ed eliminare citazioni
 
 Usa Modifica o Elimina sulle schede dell’archivio. La richiesta va confermata su GitHub con l’account proprietario: il workflow rifiuta gli altri account. Le modifiche sono registrate in `public/data/changes.json`; le fonti originali restano immutate e le citazioni eliminate non compaiono nell’archivio pubblico, ricerca o Wrapped. Il correttore usa il dizionario nativo del browser e una lista locale di errori comuni, con suggerimenti facoltativi. Nessuna frase viene inviata a servizi esterni di correzione.
+
+### Gestione delle immagini
+
+Nella Galleria, sulle schede e nel visualizzatore, usa Modifica titolo oppure Elimina. Conferma la richiesta su GitHub con l’account proprietario. Il registro `public/data/image-changes.json` conserva le modifiche: il titolo non altera il nome del file o l’identificativo dei voti, e le rimozioni escludono l’immagine dalla Galleria e dai nuovi voti. La rimozione è logica: il file originale resta nel repository e può essere raggiungibile tramite il suo URL diretto. Non vengono cancellati i file storici.

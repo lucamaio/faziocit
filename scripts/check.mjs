@@ -169,3 +169,26 @@ assert.throws(()=>applyChangeRequest({...deletion,issue:{...deletion.issue,body:
 assert.equal(spellingSuggestions('perchè e sopratutto')[0].replacement,'perché');
 assert.equal(spellingSuggestions('jo sugnu').length,0);
 console.log('Gestione citazioni e suggerimenti ortografici verificati.');
+
+
+const {applyImageChanges,photoKey,imageChangeUrl,imageChangeTitle,readImageChange}=await import('../public/assets/image-changes.js');
+const {applyImageRequest}=await import('./image-changes.mjs');
+const imageLog=read('image-changes');
+assert.ok(Array.isArray(imageLog));
+assert.equal(new Set(imageLog.map(c=>c.issue)).size,imageLog.length);
+const imageExample={id:'gallery-test',title:'Titolo originale'};
+const imageTarget=photoKey(imageExample);
+const rename={target:imageTarget,revision:0,operation:'rename',title:'Titolo corretto'};
+const renameBody=imageChangeUrl(rename).searchParams.get('body');
+assert.deepEqual(readImageChange(renameBody),rename);
+const imageRequest={issue:{number:910,title:imageChangeTitle,state:'open',html_url:'https://github.com/'+repository+'/issues/910',user:{login:owner,id:1},body:renameBody},sender:{login:owner,id:1}};
+const renamed=applyImageRequest(imageRequest,[imageExample],[]);
+assert.equal(applyImageChanges([imageExample],renamed)[0].title,'Titolo corretto');
+assert.equal(photoKey(applyImageChanges([imageExample],renamed)[0]),imageTarget);
+assert.equal(imageExample.title,'Titolo originale');
+assert.throws(()=>applyImageRequest({...imageRequest,sender:{login:'other',id:2}},[imageExample],[]));
+const removeRequest={...imageRequest,issue:{...imageRequest.issue,number:911,html_url:'https://github.com/'+repository+'/issues/911',body:imageChangeUrl({target:imageTarget,revision:910,operation:'delete'}).searchParams.get('body')}};
+assert.equal(applyImageChanges([imageExample],applyImageRequest(removeRequest,[imageExample],renamed)).length,0);
+assert.throws(()=>applyImageRequest({...removeRequest,issue:{...removeRequest.issue,body:imageChangeUrl({target:imageTarget,revision:0,operation:'delete'}).searchParams.get('body')}},[imageExample],renamed));
+assert.equal(photoKey({file:'media/immagini/Foto%20bella.png'}),'foto:file:Foto%20bella.png');
+console.log('Gestione immagini verificata.');

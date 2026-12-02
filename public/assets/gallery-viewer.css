@@ -19,3 +19,5 @@ dialog.photo-immersive{inset:0;width:100%;height:100%;max-height:none;margin:0;b
 .photo-viewer:fullscreen .photo-stage,.photo-immersive .photo-stage{min-height:0;overflow:hidden}
 .photo-viewer:fullscreen .photo-stage img,.photo-immersive .photo-stage img{width:100%;height:100%;max-height:none;min-height:0}
 @media(max-width:43rem){.photo-toolbar,.photo-footer{padding:.65rem}.photo-stage{padding:.3rem 2.8rem}.photo-tools{gap:.3rem}.photo-tool{font-size:.75rem}.photo-arrow{width:40px}.photo-prev{left:.2rem}.photo-next{right:.2rem}}
+
+.gallery-manage-actions{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;padding:0 .8rem .8rem}.gallery-item .gallery-manage-actions .vote-control{margin:0}.gallery-manage-actions .quote-manage{min-height:2rem}.photo-remove{color:#ffb5bd;border-color:#ffb5bd66}.image-delete-field{display:grid;gap:.75rem}.image-delete-name{font-weight:750;background:var(--rose-surface);border-radius:.5rem;padding:.7rem;overflow-wrap:anywhere}#image-editor .quote-delete-check input{width:auto;margin:0}
