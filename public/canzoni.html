@@ -8,7 +8,7 @@
   <title>Canzoni · FazioCit</title>
   <link rel="icon" href="assets/icon.svg?v=3" type="image/svg+xml">
   <link rel="stylesheet" href="assets/site.css?v=4">
-  <script type="module" src="assets/site.js?v=4"></script>
+  <script type="module" src="assets/site.js?v=5"></script>
 </head>
 <body>
   <a class="skip" href="#contenuto">Vai al contenuto</a>
@@ -37,9 +37,9 @@
     <section class="archive wrap" id="canzoni" aria-label="Canzoni pubblicate">
       <div class="media-toolbar">
         <p id="songs-status" role="status">Caricamento delle canzoni…</p>
-        <a class="button button-dark" href="https://github.com/lucamaio/faziocit/upload/main/public/media/canzoni" target="_blank" rel="noopener" aria-describedby="songs-upload-help">Carica audio su GitHub</a>
+        <a class="button button-dark" href="https://github.com/lucamaio/faziocit/upload/main/public/media/canzoni" target="_blank" rel="noopener" aria-describedby="songs-upload-help" data-media-upload>Carica audio su GitHub</a>
       </div>
-      <p class="upload-help" id="songs-upload-help">Con l’account proprietario, carica un file MP3, M4A, OGG, WAV o FLAC fino a 25 MiB. Su GitHub conferma con <strong>Commit changes</strong> per pubblicarlo. Il nome del file sarà il titolo del brano.</p>
+      <p class="upload-help" id="songs-upload-help">Con l’account proprietario, carica un file MP3, M4A, OGG, WAV o FLAC fino a 25 MiB. Conferma con <strong>Commit changes</strong>, poi torna qui. La pubblicazione può richiedere qualche minuto. Il nome del file sarà il titolo del brano.</p>
       <div id="songs-results" class="songs-grid"></div>
     </section>
   </main>

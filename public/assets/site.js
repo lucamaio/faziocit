@@ -267,23 +267,96 @@ function renderGallery() {
 function renderSongs(songs) {
   const count = songs.length;
   get('songs-status').textContent = count ? `${count} ${count === 1 ? 'canzone' : 'canzoni'}` : 'Nessuna canzone pubblicata.';
-  const cards = songs.map(({ title, file }) => {
-    const card = element('article', 'song-card');
-    const audio = element('audio');
-    audio.controls = true;
-    audio.preload = 'none';
-    audio.src = file;
-    audio.setAttribute('aria-label', `Riproduci ${title}`);
-    card.append(element('h2', '', title), audio);
-    return card;
-  });
-  get('songs-results').replaceChildren(...cards);
+  const results = get('songs-results');
+  const currentFiles = new Set(songs.map(({ file }) => file));
+  const previousCards = new Map();
+  for (const card of [...results.children]) {
+    const file = card.dataset.file;
+    if (currentFiles.has(file)) previousCards.set(file, card);
+    else card.remove();
+  }
+
+  let nextCard = results.firstElementChild;
+  for (const { title, file } of songs) {
+    let card = previousCards.get(file);
+    if (!card) {
+      card = element('article', 'song-card');
+      card.dataset.file = file;
+      const audio = element('audio');
+      audio.controls = true;
+      audio.preload = 'none';
+      audio.src = file;
+      card.append(element('h2'), audio);
+    }
+    card.firstElementChild.textContent = title;
+    card.lastElementChild.setAttribute('aria-label', `Riproduci ${title}`);
+    if (card !== nextCard) results.insertBefore(card, nextCard);
+    nextCard = card.nextElementSibling;
+  }
 }
 
-async function loadJson(url) {
-  const response = await fetch(url);
+async function loadJson(url, options) {
+  const response = await fetch(url, options);
   if (!response.ok) throw new Error(`Risorsa non disponibile (${response.status})`);
   return response.json();
+}
+
+function watchMedia(key, render, showError) {
+  const refreshInterval = 10_000;
+  const uploadWindow = 180_000;
+  let previous;
+  let pending;
+  let timer;
+  let pollUntil = 0;
+  let uploadOpened = false;
+
+  function refresh() {
+    if (pending) return;
+    pending = loadJson('data/media.json', { cache: 'no-store' }).then((catalog) => {
+      const items = catalog[key];
+      if (!Array.isArray(items)) throw new Error('Catalogo non disponibile.');
+      const signature = JSON.stringify(items);
+      if (signature === previous) return;
+      render(items);
+      if (previous !== undefined) {
+        uploadOpened = false;
+        pollUntil = 0;
+        clearTimeout(timer);
+      }
+      previous = signature;
+    }).catch(() => {
+      if (previous === undefined) showError();
+    }).finally(() => { pending = undefined; });
+  }
+
+  function schedule() {
+    clearTimeout(timer);
+    if (document.hidden || Date.now() >= pollUntil) return;
+    timer = setTimeout(() => {
+      refresh();
+      schedule();
+    }, refreshInterval);
+  }
+
+  document.querySelector('[data-media-upload]')?.addEventListener('click', () => {
+    uploadOpened = true;
+    pollUntil = Date.now() + uploadWindow;
+    schedule();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) {
+      if (uploadOpened) {
+        uploadOpened = false;
+        pollUntil = Date.now() + uploadWindow;
+      }
+      refresh();
+    }
+    schedule();
+  });
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) refresh();
+  });
+  refresh();
 }
 
 for (const button of document.querySelectorAll('[data-propose]')) {
@@ -329,17 +402,20 @@ if (search) {
 }
 
 if (gallerySearch) {
-  Promise.all([loadJson('data/gallery.json'), loadJson('data/media.json')]).then(([original, { images }]) => {
-    gallery = [...images, ...original].map((item) => ({ ...item, searchIndex: normalizeSearch(`${item.title} ${item.transcript ?? ''}`) }));
-    renderGallery();
-    gallerySearch.addEventListener('input', renderGallery);
-  }).catch(() => {
+  const showError = () => {
     get('gallery-status').textContent = 'Impossibile caricare la galleria. Ricarica la pagina per riprovare.';
-  });
+  };
+  loadJson('data/gallery.json').then((original) => {
+    watchMedia('images', (images) => {
+      gallery = [...images, ...original].map((item) => ({ ...item, searchIndex: normalizeSearch(`${item.title} ${item.transcript ?? ''}`) }));
+      renderGallery();
+    }, showError);
+    gallerySearch.addEventListener('input', renderGallery);
+  }).catch(showError);
 }
 
 if (get('songs-status')) {
-  loadJson('data/media.json').then(({ songs }) => renderSongs(songs)).catch(() => {
+  watchMedia('songs', renderSongs, () => {
     get('songs-status').textContent = 'Impossibile caricare le canzoni. Ricarica la pagina per riprovare.';
   });
 }
