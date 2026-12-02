@@ -1,5 +1,5 @@
 import { normalizeSearch, proposalUrl } from './proposal.js';
-import { photoVote, quoteVote, voteCountsUrl, voteUrl } from './vote.js';
+import { photoVote, quoteVote, voteCountsUrl, voteUrl } from './vote.js?v=2';
 
 const get = (id) => document.getElementById(id);
 const months = Array.from({ length: 12 }, (_, index) => {

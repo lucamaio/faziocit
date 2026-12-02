@@ -1,7 +1,7 @@
 import { repository } from './proposal.js';
 
 export const voteTitle = 'Voto per FazioCit';
-export const voteCountsUrl = `https://raw.githubusercontent.com/${repository}/main/votes/counts.json`;
+export const voteCountsUrl = `https://raw.githubusercontent.com/${repository}/refs/heads/main/votes/counts.json`;
 export const quoteVote = (record) => `citazione:${record.id}`;
 export const photoVote = (record) => `foto:${record.id ?? `file:${record.file.split('/').at(-1)}`}`;
 
