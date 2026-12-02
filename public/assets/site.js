@@ -224,9 +224,6 @@ function setupArchive(data) {
     }
     for (const year of availableYears(records)) if (!periods.has(year)) periods.set(year, 0);
     for (const year of [...periods.keys()].sort((a,b) => a === 'undated' ? 1 : b === 'undated' ? -1 : a.localeCompare(b))) yearFilter.add(new Option(year === 'undated' ? 'Senza data' : year, year));
-    for (const count of collections?.querySelectorAll('[data-collection-count]') ?? []) {
-      count.textContent = countQuotes(periods.get(count.dataset.collectionCount) ?? 0);
-    }
     const undatedButton = get('show-undated');
     if(undatedButton) undatedButton.hidden = !periods.has('undated');
     undatedButton?.addEventListener('click', () => {
@@ -507,9 +504,9 @@ function updateYearNavigation(data){
  list.replaceChildren(...availableYears(data).map(y=>{const a=element('a','',y);a.href=yearHref(y);if(active===y)a.setAttribute('aria-current','page');return a;}));
 }
 function setupYears(data){
- const grid=get('years-grid');if(!grid)return;
+ const grids=[get('years-grid'),get('home-collection-grid')].filter(Boolean);if(!grids.length)return;
  const years=availableYears(data);
- grid.replaceChildren(...years.map(y=>{
+ function createYearTile(y){
   const entries=data.filter(r=>r.period?.slice(0,4)===y);
   const card=element('article','year-tile');
   card.append(element('p','year-tile-kicker','Archivio / '+y),element('h3','',y),element('p','year-tile-count',countQuotes(entries.length)),element('p','year-tile-meta',entries.length?new Set(entries.map(r=>r.period)).size+' mesi con citazioni':'Raccolta pronta per nuove citazioni'));
@@ -517,9 +514,11 @@ function setupYears(data){
   const open=element('a','button button-dark','Apri raccolta ↗');open.href=yearHref(y);
   const wrap=element('a','text-button','Wrapped ↗');wrap.href='wrapped.html?anno='+encodeURIComponent(y);
   actions.append(open,wrap);card.append(actions);return card;
- }));
- get('years-total').textContent=years.length+' annate disponibili';
- get('years-undated').hidden=!data.some(r=>!r.period);
+ }
+ for(const grid of grids)grid.replaceChildren(...years.map(createYearTile));
+ const total=get('years-total'),undated=get('years-undated');
+ if(total)total.textContent=years.length+' annate disponibili';
+ if(undated)undated.hidden=!data.some(r=>!r.period);
 }
 const yearsMenu=document.querySelector('.nav-years');
 if(yearsMenu){

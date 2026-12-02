@@ -192,3 +192,10 @@ assert.equal(applyImageChanges([imageExample],applyImageRequest(removeRequest,[i
 assert.throws(()=>applyImageRequest({...removeRequest,issue:{...removeRequest.issue,body:imageChangeUrl({target:imageTarget,revision:0,operation:'delete'}).searchParams.get('body')}},[imageExample],renamed));
 assert.equal(photoKey({file:'media/immagini/Foto%20bella.png'}),'foto:file:Foto%20bella.png');
 console.log('Gestione immagini verificata.');
+
+// Homepage e pagina Anni condividono le stesse schede, anche senza JavaScript.
+const homeYearsHtml=readFileSync(new URL('index.html',publicPath),'utf8');
+const yearsPageHtml=readFileSync(new URL('anni.html',publicPath),'utf8');
+assert.ok(homeYearsHtml.includes('class="years-grid" id="home-collection-grid"'));
+assert.deepEqual(homeYearsHtml.match(/<article class="year-tile">[\s\S]*?<\/article>/g),yearsPageHtml.match(/<article class="year-tile">[\s\S]*?<\/article>/g));
+console.log('Schede annate uniformate.');
