@@ -7,9 +7,9 @@
   <meta name="description" content="Le citazioni, i dialoghi e le vignette di FazioCit. Cerca nell’archivio per data o proponi una nuova citazione.">
   <title>FazioCit · Archivio delle citazioni</title>
   <link rel="icon" href="assets/icon.svg?v=3" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/site.css?v=8">
+  <link rel="stylesheet" href="assets/site.css?v=10">
   <link rel="stylesheet" href="assets/home.css?v=1">
-  <script type="module" src="assets/site.js?v=9"></script>
+  <script type="module" src="assets/site.js?v=10"></script>
 </head>
 <body class="home-page">
   <a class="skip" href="#archivio">Vai all’archivio</a>
@@ -80,13 +80,14 @@
         <div><p class="home-kicker">02 / Tutte le citazioni</p><h2 id="archivio-titolo">L’archivio.</h2></div>
         <p id="archive-total" class="archive-total"></p>
       </div>
-      <div class="filter-bar">
+      <div class="filter-bar filter-bar-author">
         <label class="search">
           <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="10.7" cy="10.7" r="6.3"/><path d="m16 16 4.3 4.3"/></svg>
           <input id="quote-search" type="search" placeholder="Cerca testo, nomi o date…" aria-label="Cerca nell’archivio" autocomplete="off">
         </label>
         <label class="select-field"><span class="visually-hidden">Filtra per anno</span><select id="year-filter"><option value="">Tutti gli anni</option></select></label>
         <label class="select-field"><span class="visually-hidden">Filtra per mese</span><select id="month-filter"><option value="">Tutti i mesi</option></select></label>
+        <label class="select-field author-field"><span class="visually-hidden">Filtra per autore</span><select id="author-filter" disabled><option value="">Tutti gli autori</option></select></label>
       </div>
       <div class="results-bar">
         <p id="archive-status" role="status">Caricamento delle citazioni…</p>

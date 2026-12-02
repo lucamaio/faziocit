@@ -107,3 +107,16 @@ assert.equal(Object.values(home.monthly).flat().reduce((s,n)=>s+n,0),combined.fi
 assert.equal(homeData([...combined].reverse(),'2026-12-02').daily.id,home.daily.id);
 assert.equal(homeData([],'2026-12-02').daily,null);
 console.log('Homepage verificata.');
+
+// Filtro autore: valori espliciti, alias FF e attribuzioni assenti.
+const { authorKey, authorOptions } = await import('../public/assets/authors.js');
+assert.equal(authorKey({credit:'F.F'}),authorKey({credit:'FF'}));
+assert.equal(authorKey({credit:'  f. f. '}),authorKey({credit:'FF'}));
+assert.equal(authorKey({}), 'missing');
+assert.notEqual(authorKey({credit:'Marcello x Sciuttu'}),authorKey({credit:'Marcello'}));
+assert.equal(authorOptions(combined).reduce((sum,o)=>sum+o.count,0),combined.length);
+assert.equal(authorOptions([]).length,0);
+const authorFixture=[{credit:'FF',period:'2026-01'},{credit:'F.F',period:'2025-01'},{credit:'Alex',period:'2026-01'},{period:'2026-02'}];
+assert.equal(authorFixture.filter(r=>r.period==='2026-01'&&authorKey(r)==='author:ff').length,1);
+assert.equal(authorOptions(authorFixture).find(o=>o.value==='author:ff').count,2);
+console.log('Filtro autore verificato.');

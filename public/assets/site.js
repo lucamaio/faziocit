@@ -1,4 +1,5 @@
 import { normalizeSearch, proposalUrl } from './proposal.js';
+import { authorKey, authorOptions } from './authors.js';
 import { photoVote, quoteVote, voteCountsUrl, voteUrl } from './vote.js?v=2';
 
 const get = (id) => document.getElementById(id);
@@ -11,6 +12,7 @@ const featureOrder = ['home-03', 'home-01', 'home-02', 'home-04', 'home-05', 'ho
 const search = get('quote-search');
 const yearFilter = get('year-filter');
 const monthFilter = get('month-filter');
+const authorFilter = get('author-filter');
 const archiveStatus = get('archive-status');
 const archiveResults = get('archive-results');
 const gallerySearch = get('gallery-search');
@@ -101,15 +103,16 @@ function renderArchive() {
   const query = normalizeSearch(search.value);
   const year = yearFilter?.value ?? '';
   const month = monthFilter.value;
-  const filtered = Boolean(query || year || month);
+  const author = authorFilter?.value ?? '';
+  const filtered = Boolean(query || year || month || author);
   const target = location.hash.slice(1);
   const linkedQuote = collections && !filtered && records.some((record) => record.id === target);
 
-  clear.hidden = !(search.value || year || month);
+  clear.hidden = !(search.value || year || month || author);
   if (collections) {
     collections.hidden = Boolean(filtered || linkedQuote || ranked);
     if (!collections.hidden) {
-      archiveStatus.textContent = 'Scegli un anno o cerca in tutto l’archivio.';
+      archiveStatus.textContent = 'Scegli un anno, un autore o cerca in tutto l’archivio.';
       archiveResults.replaceChildren();
       return;
     }
@@ -118,7 +121,7 @@ function renderArchive() {
   const matches = records.filter((record) => {
     const [quoteYear, quoteMonth] = (record.period ?? 'undated').split('-');
     return (!linkedQuote || record.id === target) && (!year || year === quoteYear) &&
-      (!month || month === quoteMonth) && wordMatch(query, record.searchIndex);
+      (!month || month === quoteMonth) && (!author || authorKey(record) === author) && wordMatch(query, record.searchIndex);
   });
 
   archiveStatus.textContent = filtered || linkedQuote ? `${countQuotes(matches.length)} ${matches.length === 1 ? 'trovata' : 'trovate'}` :
@@ -184,6 +187,7 @@ function resetFilters() {
   search.value = '';
   if (yearFilter) yearFilter.value = '';
   monthFilter.value = '';
+  if (authorFilter) authorFilter.value = '';
   refreshMonths();
 }
 
@@ -212,6 +216,12 @@ function setupArchive(data) {
       refreshMonths();
       renderArchive();
     });
+  }
+  if (authorFilter) {
+    const authors = authorOptions(records);
+    authorFilter.replaceChildren(new Option('Tutti gli autori', ''), ...authors.map(({label,value,count})=>new Option(`${label} (${count})`,value)));
+    authorFilter.disabled = !authors.length;
+    authorFilter.addEventListener('change', renderArchive);
   }
   get('archive-total').textContent = countQuotes(records.length);
   refreshMonths();
@@ -479,7 +489,7 @@ if (search) {
       setupArchive([...archive, ...community]);
       if (collections) {
         setupFeatured();
-        if (document.body.classList.contains('home-page')) import('./home.js?v=1').then(({setupHome})=>setupHome(records)).catch(()=>{get('home-data-status').textContent='Le sezioni di scoperta non sono disponibili. Puoi comunque usare l’archivio.';});
+        if (document.body.classList.contains('home-page')) import('./home.js?v=2').then(({setupHome})=>setupHome(records)).catch(()=>{get('home-data-status').textContent='Le sezioni di scoperta non sono disponibili. Puoi comunque usare l’archivio.';});
       }
     }).catch(() => {
       archiveStatus.textContent = 'Impossibile caricare l’archivio. Ricarica la pagina per riprovare.';

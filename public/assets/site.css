@@ -337,3 +337,12 @@ form textarea { resize: vertical; }
 .wrapped-player:fullscreen .wrapped-slide-inner,.wrapped-fullscreen-dialog .wrapped-slide-inner {width:min(100%,70rem);margin-inline:auto;}
 dialog.wrapped-fullscreen-dialog {width:100%;height:100%;max-width:none;max-height:none;inset:0;margin:0;padding:0;border:0;border-radius:0;background:#220d24;}
 @media(max-width:30rem){.wrapped-player-tools .wrapped-kicker{font-size:.65rem}.wrapped-tool-buttons .button{font-size:.77rem;min-height:2.5rem}.wrapped-summary-row{grid-template-columns:2rem minmax(0,1fr);padding:.55rem}.wrapped-controls{gap:.35rem}.wrapped-controls .button{padding:.5rem .65rem}}
+
+/* Filtro per autore nelle raccolte di citazioni */
+.filter-bar-author {grid-template-columns:minmax(0,1fr) repeat(3,minmax(9rem,.35fr));}
+.filter-bar-year.filter-bar-author {grid-template-columns:minmax(0,1fr) repeat(2,minmax(10rem,.35fr));}
+.author-field {min-width:0;}
+.author-field select {text-overflow:ellipsis;}
+@media(max-width:58rem){.filter-bar-author,.filter-bar-year.filter-bar-author{grid-template-columns:repeat(3,minmax(0,1fr));}.filter-bar-author>.search{grid-column:1/-1;}.filter-bar-year.filter-bar-author{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:43rem){.filter-bar-author{grid-template-columns:repeat(2,minmax(0,1fr));}.filter-bar-author:not(.filter-bar-year)>.author-field{grid-column:1/-1;}}
+@media(max-width:25rem){.filter-bar-author,.filter-bar-year.filter-bar-author{grid-template-columns:1fr;}}
