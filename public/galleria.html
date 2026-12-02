@@ -8,7 +8,8 @@
   <title>Galleria · FazioCit</title>
   <link rel="icon" href="assets/icon.svg?v=3" type="image/svg+xml">
   <link rel="stylesheet" href="assets/site.css?v=11">
-  <script type="module" src="assets/site.js?v=11"></script>
+  <link rel="stylesheet" href="assets/gallery-viewer.css?v=1">
+  <script type="module" src="assets/site.js?v=12"></script>
 </head>
 <body>
   <a class="skip" href="#contenuto">Vai al contenuto</a>
@@ -84,13 +85,24 @@
     </form>
   </dialog>
 
-  <dialog id="image-dialog" class="image-dialog" aria-labelledby="image-title">
-    <div class="dialog-header">
-      <h2 id="image-title"></h2>
-      <button class="close-button" type="button" data-close="image-dialog" aria-label="Chiudi">×</button>
+  <dialog id="image-dialog" class="image-dialog photo-dialog" aria-labelledby="image-title">
+  <div id="photo-viewer" class="photo-viewer">
+    <div class="photo-toolbar">
+      <div class="photo-heading"><p class="photo-eyebrow">FazioCit / Galleria</p><h2 id="image-title"></h2></div>
+      <div class="photo-tools">
+        <a id="image-download" class="photo-tool" download aria-label="Scarica foto"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg><span>Scarica</span></a>
+        <button id="image-fullscreen" type="button" class="photo-tool" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M21 16v5h-5M8 21H3v-5"/></svg><span id="image-fullscreen-label">Schermo intero</span></button>
+        <button id="image-close" type="button" class="photo-tool" aria-label="Chiudi visualizzatore">×</button>
+      </div>
     </div>
-    <img id="gallery-image" alt="">
-    <p id="image-transcript"></p>
-  </dialog>
+    <div class="photo-stage">
+      <img id="gallery-image" alt="">
+      <p id="image-feedback" role="status"></p>
+      <button id="image-prev" type="button" class="photo-arrow photo-prev" aria-label="Foto precedente">‹</button>
+      <button id="image-next" type="button" class="photo-arrow photo-next" aria-label="Foto successiva">›</button>
+    </div>
+    <div class="photo-footer"><p id="image-transcript" hidden></p><p id="image-position" class="photo-position" role="status" aria-live="polite"></p></div>
+  </div>
+</dialog>
 </body>
 </html>

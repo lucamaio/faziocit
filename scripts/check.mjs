@@ -137,3 +137,11 @@ for(const name of ['index','2025','2026','2027','galleria','canzoni','wrapped','
  if(['index','2025','2026','2027','cerca'].includes(name)){assert.ok(html.includes('search-panel-filters'));assert.ok(html.includes('id="author-filter"'));}
 }
 console.log('Navigazione e ordinamento verificati.');
+
+const {imageSource,imageFilename,nextPhotoIndex}=await import('../public/assets/gallery-viewer.js');
+assert.equal(imageSource({id:'gallery-01'}),'assets/gallery/gallery-01.webp');
+assert.equal(imageFilename({file:'media/immagini/Foto%20bella.png'}),'Foto bella.png');
+assert.equal(nextPhotoIndex(0,-1,3),0);
+assert.equal(nextPhotoIndex(1,1,3),2);
+assert.equal(nextPhotoIndex(2,1,3),2);
+console.log('Galleria: navigazione e download verificati.');

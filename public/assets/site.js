@@ -1,6 +1,7 @@
 import { normalizeSearch, proposalUrl } from './proposal.js';
 import { authorKey, authorOptions } from './authors.js';
 import { chronological, availableYears, yearHref } from './archive-order.js';
+import { createGalleryViewer, imageSource } from './gallery-viewer.js';
 import { photoVote, quoteVote, voteCountsUrl, voteUrl } from './vote.js?v=2';
 
 const get = (id) => document.getElementById(id);
@@ -23,6 +24,8 @@ const collections = get('collections');
 const searchPage = document.body.hasAttribute('data-search-page');
 let records = [];
 let gallery = [];
+let visibleGallery = [];
+const galleryViewer = gallerySearch ? createGalleryViewer(get('image-dialog')) : null;
 let voteCounts = {};
 let votesAvailable = false;
 let ranked = false;
@@ -295,7 +298,7 @@ function galleryCard(record) {
   const thumb = element('span', 'gallery-thumb');
   const img = element('img');
   img.alt = '';
-  img.src = record.file ?? `assets/gallery/${record.id}.webp`;
+  img.src = imageSource(record);
   img.loading = 'lazy';
   img.decoding = 'async';
   if (record.width && record.height) {
@@ -304,15 +307,7 @@ function galleryCard(record) {
   }
   thumb.append(img);
   card.append(thumb, element('span', 'gallery-caption', record.title));
-  card.addEventListener('click', () => {
-    get('image-title').textContent = record.title;
-    const large = get('gallery-image');
-    large.src = img.src;
-    large.alt = record.file ? record.title : 'Illustrazione di FazioCit';
-    get('image-transcript').textContent = record.transcript ?? '';
-    get('image-transcript').hidden = !record.transcript;
-    get('image-dialog').showModal();
-  });
+  card.addEventListener('click', () => galleryViewer.open(visibleGallery, record, card));
   item.append(card, voteControl(target, record.title));
   return item;
 }
@@ -321,6 +316,7 @@ function renderGallery() {
   const query = normalizeSearch(gallerySearch.value);
   const matches = gallery.filter((item) => wordMatch(query, item.searchIndex));
   if (ranked) matches.sort((a, b) => voteCount(photoVote(b)) - voteCount(photoVote(a)));
+  visibleGallery = matches;
   get('gallery-status').textContent = `${matches.length} ${matches.length === 1 ? 'illustrazione' : 'illustrazioni'}`;
   get('gallery-results').replaceChildren(...(matches.length ? matches.map(galleryCard) : [element('p', 'empty', 'Nessuna vignetta corrisponde alla ricerca.')]));
 }
