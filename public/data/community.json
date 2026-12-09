@@ -16,5 +16,14 @@
     "credit": "FF",
     "issue": 2,
     "source": "https://github.com/lucamaio/faziocit/issues/2"
+  },
+  {
+    "id": "cit-proposta-3",
+    "text": "Sai c'è gente che è altamente intelligente in alcune cose ma non in tutto, nessuno è intelligente in tutto tranne me",
+    "date": "2026-12-09",
+    "period": "2026-12",
+    "credit": "FF",
+    "issue": 3,
+    "source": "https://github.com/lucamaio/faziocit/issues/3"
   }
 ]
