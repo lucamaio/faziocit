@@ -7,5 +7,14 @@
     "credit": "FF",
     "issue": 1,
     "source": "https://github.com/lucamaio/faziocit/issues/1"
+  },
+  {
+    "id": "cit-proposta-2",
+    "text": "Ci sono solo due persone che si possono vantare, gli amici miei e gli amici di Einstein.",
+    "date": "2026-12-09",
+    "period": "2026-12",
+    "credit": "FF",
+    "issue": 2,
+    "source": "https://github.com/lucamaio/faziocit/issues/2"
   }
 ]
