@@ -25,5 +25,14 @@
     "credit": "FF",
     "issue": 3,
     "source": "https://github.com/lucamaio/faziocit/issues/3"
+  },
+  {
+    "id": "cit-proposta-4",
+    "text": "Io mille gol li ho fatti, quando giocavo nei campetti.",
+    "date": "2026-12-10",
+    "period": "2026-12",
+    "credit": "FF",
+    "issue": 4,
+    "source": "https://github.com/lucamaio/faziocit/issues/4"
   }
 ]
