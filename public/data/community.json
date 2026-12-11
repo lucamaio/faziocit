@@ -34,5 +34,14 @@
     "credit": "FF",
     "issue": 4,
     "source": "https://github.com/lucamaio/faziocit/issues/4"
+  },
+  {
+    "id": "cit-proposta-6",
+    "text": "Ti prometto che nel 2027 non dirò più cazzate!",
+    "date": "2026-12-11",
+    "period": "2026-12",
+    "credit": "FF",
+    "issue": 6,
+    "source": "https://github.com/lucamaio/faziocit/issues/6"
   }
 ]
