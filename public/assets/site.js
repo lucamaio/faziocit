@@ -597,6 +597,14 @@ if(yearsMenu){
 }
 const archivePromise=Promise.all([loadJson('data/archive.json'),loadJson('data/community.json'),loadJson('data/changes.json')]).then(([a,c,changes])=>applyChanges([...a,...c],changes));
 archivePromise.then(data=>{updateYearNavigation(data);setupYears(data);setupEditorial(data);}).catch(()=>{if(get('years-total'))get('years-total').textContent='Conteggi non disponibili; puoi comunque aprire le raccolte.';});
+if (get('calendar-content')) {
+  get('calendar-status').textContent = 'Caricamento delle citazioni…';
+  Promise.all([archivePromise, import('./calendario.js')])
+    .then(([data, { setupCalendar }]) => setupCalendar(data))
+    .catch(() => {
+      get('calendar-status').textContent = 'Impossibile caricare le citazioni. Ricarica la pagina per riprovare.';
+    });
+}
 if (search) {
   const openLegacyGallery = () => {
     if (!collections || location.hash !== '#galleria') return false;

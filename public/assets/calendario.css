@@ -1,0 +1,38 @@
+.calendar {
+  max-width: 46rem;
+  padding-block: clamp(1.5rem, 5vw, 3.5rem);
+}
+.calendar-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+.calendar-controls select,
+.calendar-grid button {
+  min-height: 2.75rem;
+  border: 1px solid var(--field-rule);
+  border-radius: .55rem;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+}
+.calendar-controls select { padding-inline: .5rem; }
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: clamp(.2rem, 1vw, .5rem);
+  text-align: center;
+}
+.calendar-grid span { font-size: .82rem; font-weight: 700; }
+.calendar-grid button { cursor: pointer; padding: 0; }
+.calendar-grid button:hover { border-color: var(--red); }
+.calendar-grid button[aria-current="date"] { font-weight: 850; text-decoration: underline; }
+.calendar-grid button[aria-pressed="true"] { background: var(--red); color: white; }
+.calendar-quote { margin-top: 1.25rem; padding: clamp(1rem, 3vw, 1.6rem); }
+.calendar-quote h2 { font-size: 1.1rem; margin: 0 0 .65rem; }
+.calendar-quote blockquote { margin: 0; }
+.calendar-quote .quote-meta, .calendar-quote .quote-note { margin: .55rem 0 0; }
+.calendar-quote [hidden] { display: none; }
+.calendar-quote a { align-self: flex-start; }
