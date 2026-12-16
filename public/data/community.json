@@ -52,5 +52,14 @@
     "credit": "FF",
     "issue": 7,
     "source": "https://github.com/lucamaio/faziocit/issues/7"
+  },
+  {
+    "id": "cit-proposta-8",
+    "text": "Se io vado alla NASA scopriamo nuovi pianeti.",
+    "date": "2026-12-16",
+    "period": "2026-12",
+    "credit": "FF",
+    "issue": 8,
+    "source": "https://github.com/lucamaio/faziocit/issues/8"
   }
 ]
