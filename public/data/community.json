@@ -43,5 +43,14 @@
     "credit": "FF",
     "issue": 6,
     "source": "https://github.com/lucamaio/faziocit/issues/6"
+  },
+  {
+    "id": "cit-proposta-7",
+    "text": "jo sugno Batman",
+    "date": "2026-12-16",
+    "period": "2026-12",
+    "credit": "FF",
+    "issue": 7,
+    "source": "https://github.com/lucamaio/faziocit/issues/7"
   }
 ]
