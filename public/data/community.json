@@ -71,5 +71,14 @@
     "note": "Gigi",
     "issue": 9,
     "source": "https://github.com/lucamaio/faziocit/issues/9"
+  },
+  {
+    "id": "cit-proposta-10",
+    "text": "Con il lavoro che faccio, dovrei guadagnare 10.000 euro al mese.",
+    "date": "2026-12-16",
+    "period": "2026-12",
+    "credit": "FF",
+    "issue": 10,
+    "source": "https://github.com/lucamaio/faziocit/issues/10"
   }
 ]
