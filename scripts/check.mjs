@@ -220,3 +220,5 @@ const editorialCss=readFileSync(new URL('assets/editorial.css',publicPath),'utf8
 assert.ok(editorialCss.includes('--editorial-type:var(--type)'));
 assert.ok(!/Georgia|Times New Roman|--editorial-serif/.test(editorialCss));
 console.log('Tipografia Roboto uniforme verificata.');
+
+await import('./live-check.mjs');

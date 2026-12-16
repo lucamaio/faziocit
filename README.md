@@ -52,7 +52,7 @@ Il campo `original` conserva la riga di partenza, comprese grafia, punteggiatura
 
 ## Sviluppo e pubblicazione
 
-Il ramo `main` pubblica la cartella `public` con GitHub Actions. Con Node.js 20+ puoi verificare dati e moderazione tramite `node scripts/check.mjs`. Per un’anteprima locale, genera il catalogo con `node scripts/media.mjs`, avvia `python -m http.server 8080 --directory public` dalla radice del repository e apri `http://localhost:8080/`.
+Il ramo `main` pubblica la cartella `public` con GitHub Actions. Il workflow parte su ogni push a `main` e quando viene approvata una proposta; il tempo dipende dalla coda e dal deploy di GitHub Pages. Dopo la pubblicazione, le pagine aperte controllano ogni 5 secondi una piccola versione dei dati, con un controllo immediato al ritorno nella scheda o quando la connessione torna online. Scaricano un nuovo snapshot completo solo quando cambia la versione, conservando l’ultimo archivio valido in caso di errore temporaneo. Le proposte dei visitatori continuano a richiedere approvazione. Con Node.js 20+ puoi verificare dati e moderazione tramite `node scripts/check.mjs`. Per un’anteprima locale, genera il catalogo con `node scripts/media.mjs`, avvia `python -m http.server 8080 --directory public` dalla radice del repository e apri `http://localhost:8080/`.
 
 ### Navigazione dell’archivio
 

@@ -1,3 +1,4 @@
+import { subscribePublished } from './live-updates.js';
 import { buildWrapped } from './wrapped-data.js';
 import { applyChanges } from './quote-changes.js';
 import { voteCountsUrl, quoteVote, voteUrl } from './vote.js?v=2';
@@ -81,7 +82,8 @@ function render(){
   prev.disabled=current===0;next.disabled=current===slides.length-1;
   get('wrapped-position').textContent=(current+1)+' / '+slides.length;
 }
-function chooseYear(){
+function chooseYear(preserve = false){
+  const previous = current;
   const year=yearInput.value;
   const report=buildWrapped(records,year,counts);
   const url=new URL(location.href);url.searchParams.set('anno',year);history.replaceState(null,'',url);
@@ -106,6 +108,7 @@ function chooseYear(){
   }
   status.textContent=counts===null?'Riepilogo disponibile; voti non recuperati. Nessuna classifica inventata.':'';
   player.hidden=false;
+  if (preserve === true) current = Math.min(previous, slides.length - 1);
   render();
 }
 function move(delta){const target=current+delta;if(target>=0&&target<slides.length){current=target;render();}}
@@ -144,17 +147,23 @@ share.addEventListener('click',async()=>{
     else throw Error('Condivisione non disponibile');
   }catch(e){if(e.name!=='AbortError'){feedback.replaceChildren(node('span','','Link da condividere: '),link(url.href,url.href,'hero-link'));}}
 });
-async function init(){
-  const votes=json(voteCountsUrl+'?v='+Math.floor(Date.now()/15000)).then(v=>v&&typeof v==='object'&&!Array.isArray(v)?v:null).catch(()=>null);
-  const [archive,community,changes]=await Promise.all([json('data/archive.json'),json('data/community.json'),json('data/changes.json')]);
-  if(!Array.isArray(archive)||!Array.isArray(community))throw Error('Archivio non valido');
-  records=applyChanges([...archive,...community],changes);
-  counts=await votes;
-  const years=[...new Set(['2025','2026','2027',...records.map(r=>r.period?.slice(0,4)).filter(Boolean)])].sort((a,b)=>b.localeCompare(a));
-  const preferred=new URLSearchParams(location.search).get('anno');
+let archiveSignature;
+const votes = json(voteCountsUrl+'?v='+Math.floor(Date.now()/15000)).then(v=>v&&typeof v==='object'&&!Array.isArray(v)?v:null).catch(()=>null);
+subscribePublished(data => {
+  const next = JSON.stringify([data.archive, data.community, data.changes]);
+  if (next === archiveSignature) return;
+  const initialized = archiveSignature !== undefined;
+  archiveSignature = next;
+  records = applyChanges([...data.archive, ...data.community], data.changes);
+  const years = [...new Set(['2025','2026','2027',...records.map(r=>r.period?.slice(0,4)).filter(Boolean)])].sort((a,b)=>b.localeCompare(a));
+  const preferred = initialized ? yearInput.value : new URLSearchParams(location.search).get('anno');
   yearInput.replaceChildren(...years.map(y=>new Option(y,y)));
-  yearInput.value=years.includes(preferred)?preferred:years.find(y=>records.some(r=>r.period?.startsWith(y+'-')))??years[0];
-  yearInput.disabled=false;share.disabled=false;
-  chooseYear();
-}
-init().catch(()=>{status.textContent='Impossibile caricare il Wrapped. Ricarica la pagina per riprovare.';});
+  yearInput.value = years.includes(preferred) ? preferred : years.find(y=>records.some(r=>r.period?.startsWith(y+'-'))) ?? years[0];
+  yearInput.disabled = false;
+  share.disabled = false;
+  chooseYear(initialized);
+}, () => {status.textContent='Caricamento non riuscito. Riprovo automaticamente…';});
+votes.then(value => {
+  counts = value;
+  if (archiveSignature !== undefined) chooseYear(true);
+});

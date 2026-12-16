@@ -8,6 +8,8 @@ export function setupCalendar(records) {
   const get = (id) => document.getElementById('calendar-' + id);
   const status = get('status');
   if (!records.length) {
+    status.hidden = false;
+    get('content').hidden = true;
     status.textContent = 'Nessuna citazione disponibile.';
     return;
   }
@@ -70,15 +72,18 @@ export function setupCalendar(records) {
     selectDay(month, day);
   }
 
+  const selectedDate = date.dateTime;
+  const previousMonth = selectedDate?.slice(0, 4) === String(year) ? Number(selectedDate.slice(5, 7)) - 1 : currentMonth;
+  const previousDay = selectedDate?.slice(0, 4) === String(year) ? Number(selectedDate.slice(8, 10)) : currentDay;
   monthSelect.replaceChildren(...Array.from({ length: 12 }, (_, month) =>
     new Option(monthLabel.format(new Date(Date.UTC(year, month, 1))), String(month))
   ));
-  monthSelect.addEventListener('change', () => {
+  monthSelect.onchange = () => {
     const month = Number(monthSelect.value);
     showMonth(month, month === currentMonth ? currentDay : 1);
-  });
-  get('today').addEventListener('click', () => showMonth(currentMonth, currentDay));
-  showMonth(currentMonth, currentDay);
+  };
+  get('today').onclick = () => showMonth(currentMonth, currentDay);
+  showMonth(previousMonth, previousDay);
   status.hidden = true;
   get('content').hidden = false;
 }

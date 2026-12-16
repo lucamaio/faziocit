@@ -1,3 +1,4 @@
+import { subscribePublished } from './live-updates.js';
 import { normalizeSearch, proposalUrl } from './proposal.js';
 import { authorKey, authorOptions } from './authors.js';
 import { chronological, availableYears, yearHref } from './archive-order.js';
@@ -29,6 +30,7 @@ const pageYear = document.body.dataset.pageYear;
 const collections = get('collections');
 const searchPage = document.body.hasAttribute('data-search-page');
 let records = [];
+let archiveInitialized = false;
 let savedOnly=false;
 const savedKey='faziocit-notebook-v1';
 let savedIds=new Set();
@@ -127,7 +129,8 @@ function quoteCard(record) {
   return card;
 }
 
-function renderArchive() {
+function renderArchive(preserveMonths = false) {
+  const opened = preserveMonths === true ? new Map([...archiveResults.querySelectorAll('details[data-period]')].map(item => [item.dataset.period, item.open])) : new Map();
   const query = normalizeSearch(search.value);
   const year = yearFilter?.value ?? '';
   const month = monthFilter.value;
@@ -184,7 +187,8 @@ function renderArchive() {
     for (const [period, entries] of periods) {
       if (ranked) entries.sort((a, b) => voteCount(quoteVote(b)) - voteCount(quoteVote(a)));
       const details = element('details', 'month');
-      details.open = first || filtered || entries.some((record) => record.id === target || (ranked && voteCount(quoteVote(record)) > 0));
+      details.dataset.period = period;
+      details.open = opened.get(period) ?? (first || filtered || entries.some((record) => record.id === target || (ranked && voteCount(quoteVote(record)) > 0)));
       first = false;
       const summary = element('summary');
       summary.append(element('span', 'month-title', period === 'undated' ? 'Citazioni senza data' : monthName(period)), element('span', 'month-count', countQuotes(entries.length)));
@@ -221,6 +225,9 @@ function resetFilters() {
 }
 
 function setupArchive(data) {
+  const firstLoad = !archiveInitialized;
+  const previousYear = yearFilter?.value;
+  const previousAuthor = authorFilter?.value;
   records = data.filter((record) => !pageYear || record.period?.slice(0, 4) === pageYear).map((record) => ({
     ...record,
     searchIndex: normalizeSearch([record.text, record.credit, record.note, record.date, record.revision ? null : record.original, record.feature?.text, labelDate(record)].filter(Boolean).join(' ')),
@@ -233,10 +240,12 @@ function setupArchive(data) {
       periods.set(year, (periods.get(year) ?? 0) + 1);
     }
     for (const year of availableYears(records)) if (!periods.has(year)) periods.set(year, 0);
+    yearFilter.replaceChildren(new Option('Tutti gli anni', ''));
     for (const year of [...periods.keys()].sort((a,b) => a === 'undated' ? 1 : b === 'undated' ? -1 : a.localeCompare(b))) yearFilter.add(new Option(year === 'undated' ? 'Senza data' : year, year));
+    if ([...yearFilter.options].some(o => o.value === previousYear)) yearFilter.value = previousYear;
     const undatedButton = get('show-undated');
     if(undatedButton) undatedButton.hidden = !periods.has('undated');
-    undatedButton?.addEventListener('click', () => {
+    if (firstLoad) undatedButton?.addEventListener('click', () => {
       yearFilter.value = 'undated';
       yearFilter.focus();
       refreshMonths();
@@ -247,19 +256,22 @@ function setupArchive(data) {
     const authors = authorOptions(records);
     authorFilter.replaceChildren(new Option('Tutti gli autori', ''), ...authors.map(({label,value,count})=>new Option(`${label} (${count})`,value)));
     authorFilter.disabled = !authors.length;
-    authorFilter.addEventListener('change', renderArchive);
+    if ([...authorFilter.options].some(o => o.value === previousAuthor)) authorFilter.value = previousAuthor;
+    if (firstLoad) authorFilter.addEventListener('change', renderArchive);
   }
   get('archive-total').textContent = countQuotes(records.length);
   syncNotebook();
-  if(searchPage){
+  if(firstLoad && searchPage){
     const params=new URLSearchParams(location.search);
     if([...yearFilter.options].some(o=>o.value===params.get('anno')))yearFilter.value=params.get('anno');
     if([...authorFilter.options].some(o=>o.value===params.get('autore')))authorFilter.value=params.get('autore');
     search.value=params.get('q')??'';
   }
   refreshMonths();
-  if(searchPage){const m=new URLSearchParams(location.search).get('mese');if([...monthFilter.options].some(o=>o.value===m))monthFilter.value=m;}
-  renderArchive();
+  if(firstLoad && searchPage){const m=new URLSearchParams(location.search).get('mese');if([...monthFilter.options].some(o=>o.value===m))monthFilter.value=m;}
+  renderArchive(!firstLoad);
+  if (!firstLoad) return;
+  archiveInitialized = true;
   followQuoteLink();
 
   search.addEventListener('input', renderArchive);
@@ -303,10 +315,10 @@ function setupFeatured() {
   }
   for (const [button, change] of [[get('featured-prev'), -1], [get('featured-next'), 1]]) {
     button.disabled = featured.length < 2;
-    button.addEventListener('click', () => {
+    button.onclick = () => {
       current = (current + change + featured.length) % featured.length;
       show();
-    });
+    };
   }
   show();
 }
@@ -595,71 +607,76 @@ if(yearsMenu){
  yearsMenu.addEventListener('keydown',e=>{if(e.key==='Escape'&&yearsMenu.open){yearsMenu.open=false;yearsMenu.querySelector('summary').focus();}});
  yearsMenu.addEventListener('focusout',e=>{if(e.relatedTarget&&!yearsMenu.contains(e.relatedTarget))yearsMenu.open=false;});
 }
-const archivePromise=Promise.all([loadJson('data/archive.json'),loadJson('data/community.json'),loadJson('data/changes.json')]).then(([a,c,changes])=>applyChanges([...a,...c],changes));
-archivePromise.then(data=>{updateYearNavigation(data);setupYears(data);setupEditorial(data);}).catch(()=>{if(get('years-total'))get('years-total').textContent='Conteggi non disponibili; puoi comunque aprire le raccolte.';});
-if (get('calendar-content')) {
-  get('calendar-status').textContent = 'Caricamento delle citazioni…';
-  Promise.all([archivePromise, import('./calendario.js')])
-    .then(([data, { setupCalendar }]) => setupCalendar(data))
-    .catch(() => {
-      get('calendar-status').textContent = 'Impossibile caricare le citazioni. Ricarica la pagina per riprovare.';
-    });
-}
-if (search) {
-  const openLegacyGallery = () => {
-    if (!collections || location.hash !== '#galleria') return false;
-    location.replace('galleria.html');
-    return true;
-  };
-  window.addEventListener('hashchange', () => {
-    if (openLegacyGallery() || !records.length) return;
-    if (collections || searchPage) renderArchive();
-    followQuoteLink();
-  });
-  if (!openLegacyGallery()) {
-    archivePromise.then(data => {
-      setupArchive(data);
-      if (collections) {
-        setupFeatured();
-        if (document.body.classList.contains('home-page')) import('./home.js?v=2').then(({setupHome})=>setupHome(records)).catch(()=>{get('home-data-status').textContent='Le sezioni di scoperta non sono disponibili. Puoi comunque usare l’archivio.';});
-      }
-    }).catch(() => {
-      archiveStatus.textContent = 'Impossibile caricare l’archivio. Ricarica la pagina per riprovare.';
-      if(get('home-data-status')) get('home-data-status').textContent='Impossibile caricare le citazioni. Ricarica la pagina.';
-    });
-  }
-}
+const openLegacyGallery = () => {
+  if (!collections || location.hash !== '#galleria') return false;
+  location.replace('galleria.html');
+  return true;
+};
+if (search) window.addEventListener('hashchange', () => {
+  if (openLegacyGallery() || !records.length) return;
+  if (collections || searchPage) renderArchive();
+  followQuoteLink();
+});
 
-if(document.body.classList.contains('home-page')){
-  loadJson('data/image-changes.json',{cache:'no-store'}).then(changes=>{
-    const removed=new Set(changes.filter(c=>c.operation==='delete').map(c=>c.target));
-    for(const img of document.querySelectorAll('.home-gallery-img img')){
-      const id=img.getAttribute('src').split('/').at(-1).replace(/\.webp$/,'');
-      if(removed.has('foto:'+id))img.remove();
+let archiveSignature, imageSignature, homeImageSignature;
+const homePage = document.body.classList.contains('home-page');
+if (gallerySearch) gallerySearch.addEventListener('input', renderGallery);
+
+if (!openLegacyGallery()) subscribePublished((data) => {
+  const nextArchive = JSON.stringify([data.archive, data.community, data.changes]);
+  if (nextArchive !== archiveSignature) {
+    archiveSignature = nextArchive;
+    const quotes = applyChanges([...data.archive, ...data.community], data.changes);
+    updateYearNavigation(quotes);
+    setupYears(quotes);
+    setupEditorial(quotes);
+    if (get('calendar-content')) import('./calendario.js?v=2').then(({setupCalendar}) => setupCalendar(quotes)).catch(() => {
+      get('calendar-status').textContent = 'Impossibile caricare il calendario.';
+    });
+    if (search) {
+      setupArchive(quotes);
+      if (collections) setupFeatured();
+      if (homePage) import('./home.js?v=3').then(({setupHome}) => {
+        setupHome(records);
+        get('home-data-status').textContent = '';
+      }).catch(() => { get('home-data-status').textContent = 'Le sezioni di scoperta non sono disponibili. Puoi comunque usare l’archivio.'; });
     }
-    if(removed.has('foto:gallery-20')){
-      const grain=document.querySelector('.spotlight-grain');if(grain)grain.style.backgroundImage='linear-gradient(95deg,#43111b,#4b1723),linear-gradient(0deg,#2a0d13,transparent)';
+  }
+  if (homePage) {
+    const nextHomeImages = JSON.stringify(data.imageChanges);
+    if (nextHomeImages !== homeImageSignature) {
+      homeImageSignature = nextHomeImages;
+      const removed = new Set(data.imageChanges.filter(c => c.operation === 'delete').map(c => c.target));
+      for (const img of document.querySelectorAll('.home-gallery-img img')) {
+        const id = img.getAttribute('src').split('/').at(-1).replace(/\.webp$/, '');
+        if (removed.has('foto:' + id)) img.remove();
+      }
+      if (removed.has('foto:gallery-20')) {
+        const grain = document.querySelector('.spotlight-grain');
+        if (grain) grain.style.backgroundImage = 'linear-gradient(95deg,#43111b,#4b1723),linear-gradient(0deg,#2a0d13,transparent)';
+      }
     }
-  }).catch(()=>{});
-}
-if (gallerySearch) {
-  const showError = () => {
-    get('gallery-status').textContent = 'Impossibile caricare la galleria. Ricarica la pagina per riprovare.';
-  };
-  loadJson('data/gallery.json').then((original) => {
-    watchUpdates(async()=>{
-      const [catalog,changes]=await Promise.all([loadJson('data/media.json',{cache:'no-store'}),loadJson('data/image-changes.json',{cache:'no-store'})]);
-      if(!Array.isArray(catalog.images)||!Array.isArray(changes))throw Error('Catalogo non disponibile.');
-      return applyImageChanges([...catalog.images,...original],changes);
-    }, (images) => {
-      gallery = images.map((item) => ({ ...item, searchIndex: normalizeSearch(`${item.title} ${item.transcript ?? ''}`) }));
+  }
+  if (gallerySearch) {
+    const nextImages = JSON.stringify([data.media.images, data.gallery, data.imageChanges]);
+    if (nextImages !== imageSignature) {
+      const firstGalleryLoad = imageSignature === undefined;
+      imageSignature = nextImages;
+      gallery = applyImageChanges([...data.media.images, ...data.gallery], data.imageChanges)
+        .map(item => ({ ...item, searchIndex: normalizeSearch(`${item.title} ${item.transcript ?? ''}`) }));
       renderGallery();
-      const linked = gallery.find((item) => location.hash === `#${encodeURIComponent(photoVote(item))}`);
-      if (linked) get(photoVote(linked))?.scrollIntoView();
-    }, showError, '[data-media-upload]');
-    gallerySearch.addEventListener('input', renderGallery);
-  }).catch(showError);
-}
+      if (firstGalleryLoad) {
+        const linked = gallery.find(item => location.hash === `#${encodeURIComponent(photoVote(item))}`);
+        if (linked) get(photoVote(linked))?.scrollIntoView();
+      }
+    }
+  }
+}, () => {
+  if (get('years-total')) get('years-total').textContent = 'Conteggi non disponibili; puoi comunque aprire le raccolte.';
+  if (get('calendar-status')) get('calendar-status').textContent = 'Caricamento non riuscito. Riprovo automaticamente…';
+  if (search) archiveStatus.textContent = 'Caricamento non riuscito. Riprovo automaticamente…';
+  if (gallerySearch) get('gallery-status').textContent = 'Caricamento non riuscito. Riprovo automaticamente…';
+});
 
 if (search || gallerySearch) setupVotes();
 

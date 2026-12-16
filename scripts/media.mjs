@@ -1,5 +1,6 @@
-import { copyFile, mkdir, readdir, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { extname } from 'node:path';
+import { createHash } from 'node:crypto';
 
 const repositoryRoot = new URL('../', import.meta.url);
 const publicRoot = new URL('public/', repositoryRoot);
@@ -44,5 +45,17 @@ for (const collection of [images, songs]) {
   collection.sort((a, b) => titles.compare(a.title, b.title) || a.file.localeCompare(b.file));
 }
 
-await writeFile(new URL('data/media.json', publicRoot), `${JSON.stringify({ images, songs }, null, 2)}\n`);
+const media = { images, songs };
+await writeFile(new URL('data/media.json', publicRoot), `${JSON.stringify(media, null, 2)}\n`);
+
+// A content-addressed, complete snapshot prevents mixing different deployments.
+// The tiny revision marker is polled; the larger payload is downloaded only on change.
+const readData = async (name) => JSON.parse(await readFile(new URL(`data/${name}.json`, publicRoot), 'utf8'));
+const [archive, community, changes, gallery, imageChanges] = await Promise.all(
+  ['archive', 'community', 'changes', 'gallery', 'image-changes'].map(readData)
+);
+const snapshot = JSON.stringify({ archive, community, changes, gallery, imageChanges, media });
+const revision = createHash('sha256').update(snapshot).digest('hex');
+await writeFile(new URL(`data/live-${revision}.json`, publicRoot), snapshot + '\n');
+await writeFile(new URL('data/revision.json', publicRoot), JSON.stringify({ revision }) + '\n');
 console.log(`Catalogo media: ${images.length} nuove immagini e ${songs.length} canzoni.`);
