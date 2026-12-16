@@ -61,5 +61,15 @@
     "credit": "FF",
     "issue": 8,
     "source": "https://github.com/lucamaio/faziocit/issues/8"
+  },
+  {
+    "id": "cit-proposta-9",
+    "text": "Tu sei il Toyboy di Lina",
+    "date": "2026-12-16",
+    "period": "2026-12",
+    "credit": "FF",
+    "note": "Gigi",
+    "issue": 9,
+    "source": "https://github.com/lucamaio/faziocit/issues/9"
   }
 ]
