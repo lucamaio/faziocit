@@ -89,5 +89,14 @@
     "credit": "FF",
     "issue": 11,
     "source": "https://github.com/lucamaio/faziocit/issues/11"
+  },
+  {
+    "id": "cit-proposta-12",
+    "text": "Quando mia moglie mi dice di lavare i piatti, faccio come la mucca: “Muuu!",
+    "date": "2026-12-17",
+    "period": "2026-12",
+    "credit": "Alex",
+    "issue": 12,
+    "source": "https://github.com/lucamaio/faziocit/issues/12"
   }
 ]
