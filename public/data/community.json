@@ -107,5 +107,14 @@
     "credit": "FF",
     "issue": 13,
     "source": "https://github.com/lucamaio/faziocit/issues/13"
+  },
+  {
+    "id": "cit-proposta-14",
+    "text": "È la prima volta nella storia che si verifica un fenomeno del genere in relazione alla ricrescita dei capelli.",
+    "date": "2026-10-17",
+    "period": "2026-10",
+    "credit": "FF",
+    "issue": 14,
+    "source": "https://github.com/lucamaio/faziocit/issues/14"
   }
 ]
