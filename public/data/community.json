@@ -98,5 +98,14 @@
     "credit": "Alex",
     "issue": 12,
     "source": "https://github.com/lucamaio/faziocit/issues/12"
+  },
+  {
+    "id": "cit-proposta-13",
+    "text": "Ti porto un camion di Artic.",
+    "date": "2026-12-17",
+    "period": "2026-12",
+    "credit": "FF",
+    "issue": 13,
+    "source": "https://github.com/lucamaio/faziocit/issues/13"
   }
 ]
