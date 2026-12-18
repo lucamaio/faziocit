@@ -134,5 +134,14 @@
     "credit": "Sciutto",
     "issue": 16,
     "source": "https://github.com/lucamaio/faziocit/issues/16"
+  },
+  {
+    "id": "cit-proposta-17",
+    "text": "Noi Fazio Francesco siamo tutti professori.",
+    "date": "2026-12-18",
+    "period": "2026-12",
+    "credit": "FF",
+    "issue": 17,
+    "source": "https://github.com/lucamaio/faziocit/issues/17"
   }
 ]
