@@ -718,7 +718,7 @@ if (!openLegacyGallery()) subscribePublished((data) => {
     updateYearNavigation(quotes);
     setupYears(quotes);
     setupEditorial(quotes);
-    if (get('calendar-content')) import('./calendario.js?v=2').then(({setupCalendar}) => setupCalendar(quotes)).catch(() => {
+    if (get('calendar-content')) import('./calendario.js?v=5').then(({setupCalendar}) => setupCalendar(quotes)).catch(() => {
       get('calendar-status').textContent = 'Impossibile caricare il calendario.';
     });
     if (search) {

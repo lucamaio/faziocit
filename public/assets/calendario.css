@@ -1,38 +1,42 @@
-.calendar {
-  max-width: 46rem;
-  padding-block: clamp(1.5rem, 5vw, 3.5rem);
-}
-.calendar-controls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: .6rem;
-  align-items: center;
-  margin-bottom: 1rem;
-}
-.calendar-controls select,
-.calendar-grid button {
-  min-height: 2.75rem;
-  border: 1px solid var(--field-rule);
-  border-radius: .55rem;
-  background: var(--card);
-  color: var(--ink);
-  font: inherit;
-}
-.calendar-controls select { padding-inline: .5rem; }
-.calendar-grid {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: clamp(.2rem, 1vw, .5rem);
-  text-align: center;
-}
-.calendar-grid span { font-size: .82rem; font-weight: 700; }
-.calendar-grid button { cursor: pointer; padding: 0; }
-.calendar-grid button:hover { border-color: var(--red); }
-.calendar-grid button[aria-current="date"] { font-weight: 850; text-decoration: underline; }
-.calendar-grid button[aria-pressed="true"] { background: var(--red); color: white; }
-.calendar-quote { margin-top: 1.25rem; padding: clamp(1rem, 3vw, 1.6rem); }
-.calendar-quote h2 { font-size: 1.1rem; margin: 0 0 .65rem; }
-.calendar-quote blockquote { margin: 0; }
-.calendar-quote .quote-meta, .calendar-quote .quote-note { margin: .55rem 0 0; }
-.calendar-quote [hidden] { display: none; }
-.calendar-quote a { align-self: flex-start; }
+/* Calendario FazioCit — carta, tipografia e dettagli premium. */
+.calendar{padding-block:clamp(2rem,4vw,3.8rem) clamp(2.5rem,5vw,4.6rem)}
+.calendar-layout[hidden],.calendar-sheet [hidden],.calendar-source [hidden]{display:none!important}
+.calendar-heading{display:flex;justify-content:space-between;align-items:end;gap:2rem;margin-bottom:2rem}
+.calendar-heading h2{font-family:var(--editorial-type);font-size:clamp(2.2rem,5vw,3.6rem);font-weight:750;line-height:1.04;letter-spacing:-.05em}
+.calendar-heading p:last-child{color:var(--muted);max-width:54ch;line-height:1.6;margin-top:.7rem}
+.calendar-365{display:flex;align-items:center;gap:.45rem;color:#76556d;font-weight:840;font-size:2.7rem;letter-spacing:-.06em}.calendar-365 small{font-size:.65rem;line-height:1.2;letter-spacing:.04em}
+.calendar-layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(19rem,.82fr);gap:clamp(1.5rem,4vw,4rem);align-items:start}
+.calendar-sheet{position:relative;overflow:hidden;isolation:isolate;display:flex;flex-direction:column;min-height:clamp(35rem,58vw,46rem);padding:clamp(1.5rem,4vw,2.7rem);background:linear-gradient(155deg,#fffefd,#fffdfa 72%,#f7f2ef);border:1px solid #e8dfd9;border-radius:.55rem .55rem .85rem .85rem;box-shadow:-.55rem .65rem 0 -.3rem #dcd5d7,-.85rem 1rem 0 -.4rem #f0edea,0 1.5rem 2.8rem #38263a22}
+.calendar-hole{align-self:center;flex:none;width:1.15rem;height:1.15rem;border-radius:50%;background:#c9cbd0;box-shadow:inset 4px 2px 3px #8b8b936b,1px 1px 1px #fff;margin:-.4rem 0 1.3rem}
+.calendar-sheet-head{display:flex;justify-content:space-between;align-items:start;gap:1rem;font-family:var(--editorial-type);color:#322a30;font-size:clamp(1.1rem,2.5vw,1.7rem);font-weight:760;text-transform:capitalize}
+.calendar-sheet-head>span{display:grid;text-align:right}.calendar-sheet-head small{font-size:.67em;font-weight:600;opacity:.72}
+.calendar-main-date{display:flex;align-items:center;justify-content:center;gap:clamp(.5rem,3vw,1.5rem);min-height:clamp(10rem,21vw,15rem)}
+.calendar-main-date strong{font-family:var(--editorial-type);font-size:clamp(7.5rem,17vw,12rem);line-height:1;letter-spacing:-.09em;font-weight:840;color:#211e22}
+.calendar-main-date span{position:relative;isolation:isolate;font-size:clamp(1.7rem,4vw,3rem);font-weight:790;color:#302338;padding:.18rem .4rem;transform:rotate(-2deg)}
+.calendar-main-date span::before{content:"";position:absolute;inset:.2rem -.15rem .1rem;background:#efc99b;z-index:-1;transform:skew(-6deg);clip-path:polygon(2% 0,100% 1%,98% 46%,100% 100%,0 98%,3% 55%)}
+.calendar-rule{width:26%;align-self:center;height:1px;background:#d9c9d2;margin:.1rem 0 1rem}
+.calendar-sheet-body{min-height:0;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:1rem .5rem 2rem}
+.calendar-quote-mark{color:#aa879b;font-family:var(--editorial-type);font-size:4rem;line-height:.7;margin-bottom:1.1rem}
+.calendar-sheet-body blockquote{font-family:var(--editorial-type);font-size:clamp(1.3rem,2.4vw,1.85rem);line-height:1.48;max-width:30ch;overflow-wrap:anywhere;white-space:pre-line;text-wrap:pretty}
+.calendar-sheet[data-length=long] blockquote{font-size:clamp(1.1rem,2vw,1.5rem);max-width:37ch}
+.calendar-sheet[data-length=very-long] blockquote{font-size:clamp(.96rem,1.8vw,1.28rem);max-width:43ch}
+#calendar-credit{color:#806176;font-size:.9rem;font-weight:720;margin-top:1.3rem}
+.calendar-sheet-foot{display:flex;align-items:center;justify-content:space-between;gap:.7rem;border-top:1px solid #e5dbe0;padding-top:.85rem;color:#76526b;font-size:.66rem;font-weight:780;letter-spacing:.07em}
+.calendar-sheet-foot b{font-size:1.15rem;letter-spacing:-.05em}
+.calendar-curl{position:absolute;right:0;bottom:0;width:5rem;aspect-ratio:1;background:linear-gradient(135deg,#faf7f5 0 45%,#d1c8cc 46%,#f0ebed 49%,#fff 56%);clip-path:polygon(100% 0,100% 100%,0 100%);pointer-events:none}
+.calendar-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.calendar-caption{font-size:.77rem;line-height:1.55;color:var(--muted);margin-top:1.3rem}
+.calendar-panel{display:grid;gap:1.3rem}.calendar-panel-title h2{font-family:var(--editorial-type);font-size:clamp(1.9rem,3vw,2.5rem);font-weight:750;letter-spacing:-.045em;line-height:1.1}.calendar-panel-title p:last-child{color:var(--muted);font-size:.91rem;line-height:1.5;margin-top:.6rem}
+.calendar-arrows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}.calendar-arrows button{min-height:2.9rem;font:inherit;font-weight:720;font-size:.84rem;cursor:pointer;background:var(--card);border:1px solid var(--field-rule);border-radius:.7rem;color:var(--ink)}.calendar-arrows button:hover:not(:disabled){background:var(--rose-surface)}.calendar-arrows button:disabled{opacity:.5;cursor:default}
+.calendar-controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.72fr) auto;gap:.5rem;align-items:end}
+.calendar-controls label{display:grid;gap:.3rem;color:#765a6d;font-size:.72rem;font-weight:790}
+.calendar-controls select,.calendar-controls input,.calendar-pdf select{min-width:0;width:100%;height:2.8rem;padding:.4rem .55rem;color:var(--ink);background:var(--card);border:1px solid var(--field-rule);border-radius:.55rem;font:inherit;font-size:.85rem}
+.calendar-controls .button{height:2.8rem;padding:.4rem .75rem}
+.calendar-picker{padding:1rem;background:var(--card);border:1px solid var(--rule);border-radius:.85rem}.calendar-picker summary{display:flex;justify-content:space-between;gap:.4rem;cursor:pointer;list-style:none;font-size:.88rem;font-weight:730}.calendar-picker summary::-webkit-details-marker{display:none}.calendar-picker[open] summary span{transform:rotate(180deg)}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.3rem;margin-top:1rem;text-align:center}.calendar-grid span{color:#856d7f;font-size:.72rem;font-weight:720;padding:.42rem 0}
+.calendar-grid button{aspect-ratio:1;min-width:0;background:transparent;border:1px solid transparent;border-radius:.55rem;color:var(--ink);font:inherit;font-size:.8rem;cursor:pointer}.calendar-grid button:hover{background:var(--rose-surface);border-color:var(--field-rule)}.calendar-grid button[aria-current=date]{box-shadow:inset 0 0 0 1px #98728b}.calendar-grid button[aria-pressed=true]{background:#513b51;color:#fffaf0;border-color:#513b51;font-weight:850}
+.calendar-source{border-left:3px solid #e4c290;padding:.25rem .2rem .25rem .9rem;display:grid;gap:.55rem;justify-items:start}.calendar-source>p:first-child{font-size:.72rem;letter-spacing:.06em;font-weight:760;color:var(--muted)}.calendar-source a{font-size:.86rem;color:#62415a;font-weight:730;text-decoration:none}.calendar-source a:hover{text-decoration:underline}.calendar-source button{font:inherit;font-size:.81rem;font-weight:720;padding:.44rem .6rem;border:1px solid var(--field-rule);border-radius:.55rem;color:#62415a;background:var(--card);cursor:pointer}.calendar-source button:hover{background:var(--rose-surface)}
+.calendar-pdf{background:#f0eaed;border:1px solid var(--rule);border-radius:1rem;padding:1.25rem;display:grid;gap:.7rem}.calendar-pdf-header{display:flex;gap:.85rem;align-items:start;margin-bottom:.3rem}.calendar-pdf-header>span{display:grid;place-items:center;flex:none;width:2.5rem;height:2.5rem;background:#e6d9e3;border-radius:.7rem;color:#493148;font-size:1.45rem;font-weight:780}.calendar-pdf-header h3{font-size:1.3rem;font-weight:750}.calendar-pdf-header p{color:var(--muted);font-size:.84rem;line-height:1.5;margin-top:.35rem}.calendar-pdf label{font-size:.79rem;color:#664b60;font-weight:760}.calendar-pdf button{min-height:2.9rem}.calendar-pdf button:disabled{opacity:.6;cursor:progress}.calendar-pdf p[role=status]{min-height:1.1rem;color:#705b6f;font-size:.8rem}
+@media(max-width:62rem){.calendar-layout{grid-template-columns:minmax(0,1fr) minmax(17rem,.86fr);gap:1.4rem}.calendar-sheet{padding:1.35rem;min-height:35rem}.calendar-main-date strong{font-size:clamp(7rem,16vw,10rem)}.calendar-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.calendar-controls .button{grid-column:1/-1}}
+@media(max-width:45rem){.calendar-layout{grid-template-columns:1fr}.calendar-sheet-wrap,.calendar-panel{width:100%;max-width:38rem;margin-inline:auto}.calendar-sheet{min-height:clamp(31rem,115vw,43rem);padding:clamp(1.1rem,4vw,2rem)}.calendar-main-date strong{font-size:clamp(7rem,20vw,11rem)}.calendar-365{display:none}.calendar-controls{grid-template-columns:minmax(0,1fr) minmax(0,.7fr) auto}.calendar-controls .button{grid-column:auto}}
+@media(max-width:27rem){.calendar-sheet{padding:1rem;min-height:32rem}.calendar-main-date{min-height:9rem}.calendar-main-date strong{font-size:6.5rem}.calendar-sheet-body blockquote{font-size:1.2rem}.calendar-sheet[data-length=long] blockquote{font-size:1rem}.calendar-sheet[data-length=very-long] blockquote{font-size:.89rem}.calendar-sheet-foot small{font-size:.49rem}.calendar-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.calendar-controls .button{grid-column:1/-1}}

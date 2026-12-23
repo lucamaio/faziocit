@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="assets/site.css?v=13">
   <script type="module" src="assets/site.js?v=18"></script>
   <link rel="stylesheet" href="assets/editorial.css?v=2">
-  <link rel="stylesheet" href="assets/calendario.css">
+  <link rel="stylesheet" href="assets/calendario.css?v=5">
 </head>
 <body data-edition="calendario">
   <a class="skip" href="#contenuto">Vai al contenuto</a>
@@ -39,28 +39,34 @@
     <section class="hero section-hero page-intro">
       <div class="wrap section-hero-inner">
         <h1>Calendario delle citazioni</h1>
-        <p>Scegli un giorno per leggere la sua citazione.</p>
+        <p>Ogni giorno una pagina. Scopri le citazioni, sfoglia il calendario e scaricalo in PDF.</p>
       </div>
     </section>
     <section class="wrap calendar" aria-label="Calendario delle citazioni">
-      <p id="calendar-status" role="status"></p>
+      <div class="calendar-heading"><div><p class="editorial-label">FazioCit · Un pensiero al giorno</p><h2>Un giorno. Una citazione.</h2><p>Un calendario da sfogliare, proprio come quelli da tavolo. Ogni giorno una frase diversa, scelta dall'archivio FazioCit.</p></div><span class="calendar-365" aria-hidden="true">365 <small>GIORNI<br>DI FRASI</small></span></div>
+      <p id="calendar-status" role="status">Caricamento delle citazioni…</p>
       <noscript><p>Attiva JavaScript per consultare il calendario.</p></noscript>
-      <div id="calendar-content" hidden>
-        <div class="calendar-controls">
-          <label for="calendar-month">Mese</label>
-          <select id="calendar-month"></select>
-          <button type="button" class="button button-dark" id="calendar-today">Oggi</button>
+      <div class="calendar-layout" id="calendar-content" hidden>
+        <div class="calendar-sheet-wrap">
+          <article class="calendar-sheet" id="calendar-sheet" aria-labelledby="calendar-date">
+            <div class="calendar-hole" aria-hidden="true"></div>
+            <div class="calendar-sheet-head"><strong id="calendar-weekday">Mercoledì</strong><span><b id="calendar-month-name">Dicembre</b><small id="calendar-year-name">2026</small></span></div>
+            <div class="calendar-main-date"><strong id="calendar-big-day">23</strong><span id="calendar-year-stamp">2026</span></div>
+            <div class="calendar-rule" aria-hidden="true"></div>
+            <div class="calendar-sheet-body"><span class="calendar-quote-mark" aria-hidden="true">“</span><blockquote id="calendar-quote"></blockquote><p id="calendar-credit" hidden></p></div>
+            <div class="calendar-sheet-foot"><b>FazioCit</b><small>CALENDARIO DELLE CITAZIONI</small></div>
+            <time id="calendar-date" class="calendar-sr"></time><span class="calendar-curl" aria-hidden="true"></span>
+          </article>
+          <p class="calendar-caption">Ogni data contiene una frase scelta dall'archivio. La data del foglio non coincide necessariamente con quella originale della citazione.</p>
         </div>
-        <div class="calendar-grid" id="calendar-days" role="group" aria-label="Giorni del mese"></div>
-        <article class="quote-card calendar-quote" aria-labelledby="calendar-date">
-          <div aria-live="polite">
-            <h2><time id="calendar-date"></time></h2>
-            <blockquote id="calendar-quote"></blockquote>
-            <p class="quote-meta" id="calendar-credit" hidden></p>
-            <p class="quote-note" id="calendar-note" hidden></p>
-          </div>
-          <a class="text-button" id="calendar-link" href="cerca.html">Apri nell’archivio</a>
-        </article>
+        <aside class="calendar-panel">
+          <div class="calendar-panel-title"><p class="editorial-label">Il tuo calendario</p><h2>Sfoglia i giorni.</h2><p>Scegli una data, scopri una frase diversa e condividila.</p></div>
+          <div class="calendar-arrows"><button type="button" id="calendar-prev">← Precedente</button><button type="button" id="calendar-next">Successivo →</button></div>
+          <div class="calendar-controls"><label>Mese<select id="calendar-month"></select></label><label>Anno<input type="number" id="calendar-year" min="1900" max="2100" step="1"></label><button type="button" id="calendar-today" class="button button-dark">Oggi</button></div>
+          <details class="calendar-picker" open><summary>Seleziona un giorno del mese <span aria-hidden="true">⌄</span></summary><div class="calendar-grid" id="calendar-days" role="group" aria-label="Giorni del mese"></div></details>
+          <div class="calendar-source"><p>DALL'ARCHIVIO FAZIOCIT</p><p id="calendar-note" hidden></p><a id="calendar-link" href="cerca.html">Apri la citazione originale ↗</a><button type="button" id="calendar-share">↗ Condividi questo giorno</button></div>
+          <div class="calendar-pdf"><div class="calendar-pdf-header"><span aria-hidden="true">↓</span><div><h3>Esporta in PDF</h3><p>Un foglio A5 per ogni giorno, pronto da stampare.</p></div></div><label for="calendar-export-range">Intervallo</label><select id="calendar-export-range"><option value="day">Giorno selezionato</option><option value="month" selected>Mese selezionato</option><option value="year">Anno completo</option></select><button type="button" id="calendar-export" class="button button-dark">Scarica calendario PDF ↓</button><p id="calendar-export-status" role="status"></p></div>
+        </aside>
       </div>
     </section>
   </main>
