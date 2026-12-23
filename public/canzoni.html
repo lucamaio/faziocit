@@ -3,13 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#2a0d13">
+  <meta name="theme-color" content="#221d2a">
   <meta name="description" content="Ascolta le canzoni pubblicate su FazioCit.">
   <title>Canzoni · FazioCit</title>
   <link rel="icon" href="assets/icon.svg?v=3" type="image/svg+xml">
   <link rel="stylesheet" href="assets/site.css?v=13">
-  <script type="module" src="assets/site.js?v=18"></script>
+  <script type="module" src="assets/site.js?v=20"></script>
   <link rel="stylesheet" href="assets/editorial.css?v=2">
+  <link rel="stylesheet" href="assets/songs.css?v=1">
 </head>
 <body data-edition="canzoni">
   <a class="skip" href="#contenuto">Vai al contenuto</a>
@@ -43,13 +44,61 @@
         <p>La colonna sonora dell’archivio. Una raccolta da ascoltare, una traccia alla volta.</p>
       </div>
     </section>
-    <section class="archive wrap" id="canzoni" aria-label="Canzoni pubblicate">
-      <div class="editorial-media-intro listening-room"><div><p class="editorial-label">Listening room</p><h2>FazioCit, in cuffia.</h2><p id="now-playing" role="status">Scegli una traccia per iniziare.</p></div><span class="editorial-record" aria-hidden="true">FC</span></div><div class="audio-options"><label class="search"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="10.7" cy="10.7" r="6.3"/><path d="m16 16 4.3 4.3"/></svg><input id="song-search" type="search" placeholder="Cerca un brano…" aria-label="Cerca un brano"></label><label class="audio-autoplay"><input id="song-continuous" type="checkbox"> Riproduzione continua</label></div><p id="song-filter-status" role="status"></p><div class="media-toolbar">
-        <p id="songs-status" role="status">Caricamento delle canzoni…</p>
-        <a class="button button-dark" href="https://github.com/lucamaio/faziocit/upload/main/public/media/canzoni" target="_blank" rel="noopener" aria-describedby="songs-upload-help" data-media-upload>Carica audio su GitHub</a>
+    <section class="songs-section wrap" id="canzoni" aria-label="Canzoni pubblicate">
+      <div class="songs-showcase">
+        <div class="songs-showcase-copy">
+          <div class="songs-kicker"><span class="songs-live-dot" aria-hidden="true"></span> FAZIOCIT RECORDS <span class="songs-kicker-divider">/</span> VOL. 01</div>
+          <h2>Le citazioni hanno trovato la loro <em>voce.</em></h2>
+          <p>Le battute diventano ritornelli. Entra nello studio musicale di FazioCit e ascolta la raccolta, un brano alla volta.</p>
+          <div class="songs-showcase-meta"><span><strong id="songs-total">—</strong> brani in catalogo</span><span class="songs-meta-separator" aria-hidden="true"></span><span>Un archivio, tante storie</span></div>
+          <div class="songs-vinyl-wrap" aria-hidden="true">
+            <div class="songs-vinyl" id="song-vinyl"><div class="songs-vinyl-label"><span>FAZIO</span><b>FC</b><span>RECORDS</span></div></div>
+            <span class="songs-vinyl-glow"></span>
+          </div>
+        </div>
+        <div class="songs-player-box" aria-label="Lettore musicale">
+          <div class="songs-player-top"><span class="songs-player-eyebrow">IL TUO LETTORE</span><span class="songs-player-indicator"><span class="songs-player-indicator-dot" aria-hidden="true"></span> FazioCit Music</span></div>
+          <div class="songs-playing-art" aria-hidden="true"><span class="songs-art-mark">“</span><span class="songs-art-word">FAZIOCIT</span><span class="songs-art-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
+          <div class="songs-playing-details">
+            <p class="songs-now-label">ORA IN ASCOLTO</p>
+            <h3 id="song-playing-title">La prossima hit ti aspetta</h3>
+            <p id="now-playing" role="status" aria-live="polite">Scegli una traccia dalla playlist per iniziare.</p>
+          </div>
+          <audio id="song-player" preload="metadata"></audio>
+          <div class="songs-timeline">
+            <label class="sr-only" for="song-progress">Posizione del brano</label>
+            <input id="song-progress" type="range" min="0" max="1000" value="0" disabled aria-label="Posizione del brano">
+            <div class="songs-time"><span id="song-current-time">0:00</span><span id="song-duration">0:00</span></div>
+          </div>
+          <div class="songs-controls">
+            <button type="button" class="songs-small-control" id="song-shuffle" aria-label="Attiva riproduzione casuale" aria-pressed="false" title="Riproduzione casuale" disabled><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3h4v4M3 17h3c6 0 8-10 14-10h1M17 21h4v-4M3 7h3c2 0 3 1 4 3m4 4c2 2 4 3 7 3"/></svg></button>
+            <button type="button" class="songs-small-control" id="song-prev" aria-label="Brano precedente" disabled><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M5 5h2v14H5zM19 5v14l-11-7z"/></svg></button>
+            <button type="button" class="songs-play-control" id="song-toggle" aria-label="Riproduci" disabled><span id="song-toggle-icon" aria-hidden="true">▶</span></button>
+            <button type="button" class="songs-small-control" id="song-next" aria-label="Brano successivo" disabled><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M17 5h2v14h-2zM5 5v14l11-7z"/></svg></button>
+            <label class="songs-loop-control" title="Passa automaticamente al brano successivo"><input id="song-continuous" type="checkbox"><span>Continua</span></label>
+          </div>
+          <div class="songs-player-bottom"><span>Original FazioCit collection</span><a id="song-download" href="#" download hidden>Scarica brano <span aria-hidden="true">↗</span></a></div>
+        </div>
       </div>
-      <p class="upload-help" id="songs-upload-help">Con l’account proprietario, carica un file MP3, M4A, OGG, WAV o FLAC fino a 25 MiB. Conferma con <strong>Commit changes</strong>, poi torna qui. La pubblicazione può richiedere qualche minuto. Il nome del file sarà il titolo del brano.</p>
-      <div id="songs-results" class="songs-grid"></div>
+
+      <div class="songs-library" id="songs-library">
+        <div class="songs-library-header">
+          <div><p class="editorial-label">La raccolta completa</p><h2>La tua playlist.</h2><p>Ogni titolo è una storia. Premi play e scegli cosa ascoltare.</p></div>
+          <button type="button" id="song-surprise" class="songs-surprise" disabled><span aria-hidden="true">✦</span> Sorprendimi</button>
+        </div>
+        <div class="songs-library-toolbar">
+          <label class="search songs-search"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="10.7" cy="10.7" r="6.3"/><path d="m16 16 4.3 4.3"/></svg><input id="song-search" type="search" placeholder="Cerca nella playlist…" aria-label="Cerca un brano" autocomplete="off"></label>
+          <p id="songs-status" role="status">Caricamento delle canzoni…</p>
+        </div>
+        <div class="songs-list-heading" aria-hidden="true"><span>BRANO</span><span>FORMATO / AZIONI</span></div>
+        <div id="songs-results" class="songs-track-list" role="list"></div>
+        <p id="song-empty" class="songs-empty" hidden>Nessun brano corrisponde alla ricerca. Prova con un altro titolo.</p>
+        <p id="song-filter-status" class="songs-results-note" role="status"></p>
+        <details class="songs-contribute">
+          <summary><span class="songs-contribute-icon" aria-hidden="true">＋</span><span><strong>Hai una nuova canzone da aggiungere?</strong><small>Espandi le istruzioni per pubblicare un brano nella raccolta.</small></span><span class="songs-contribute-arrow" aria-hidden="true">⌄</span></summary>
+          <div class="songs-contribute-body"><p>Con l’account proprietario puoi caricare MP3, M4A, OGG, WAV o FLAC (fino a 25 MiB). Usa il nome del file come titolo e conferma con <strong>Commit changes</strong>. La pubblicazione viene aggiornata automaticamente.</p><a class="button button-dark" href="https://github.com/lucamaio/faziocit/upload/main/public/media/canzoni" target="_blank" rel="noopener" id="songs-upload-help" data-media-upload>Carica audio su GitHub <span aria-hidden="true">↗</span></a></div>
+        </details>
+      </div>
     </section>
   </main>
 

@@ -10,6 +10,7 @@ import { applyChanges } from './quote-changes.js';
 import { createQuoteEditor } from './quote-editor.js';
 import { installSpelling } from './spelling.js';
 import { photoVote, quoteVote, voteCountsUrl, voteUrl } from './vote.js?v=2';
+import { updateSongStudio, filterSongStudio } from './songs.js?v=1';
 
 const get = (id) => document.getElementById(id);
 const months = Array.from({ length: 12 }, (_, index) => {
@@ -468,37 +469,7 @@ function renderGallery() {
 }
 
 function renderSongs(songs) {
-  const count = songs.length;
-  get('songs-status').textContent = count ? `${count} ${count === 1 ? 'canzone' : 'canzoni'}` : 'Nessuna canzone pubblicata.';
-  const results = get('songs-results');
-  const currentFiles = new Set(songs.map(({ file }) => file));
-  const previousCards = new Map();
-  for (const card of [...results.children]) {
-    const file = card.dataset.file;
-    if (currentFiles.has(file)) previousCards.set(file, card);
-    else card.remove();
-  }
-
-  let nextCard = results.firstElementChild;
-  for (const { title, file } of songs) {
-    let card = previousCards.get(file);
-    if (!card) {
-      card = element('article', 'song-card');
-      card.dataset.file = file;
-      const audio = element('audio');
-      audio.controls = true;
-      audio.preload = 'none';
-      audio.src = file;
-      card.append(element('h2'), audio);
-      audio.addEventListener('play',()=>{for(const other of results.querySelectorAll('audio'))if(other!==audio)other.pause();if(get('now-playing'))get('now-playing').textContent='In ascolto: '+card.firstElementChild.textContent;});
-      audio.addEventListener('ended',()=>{if(!get('song-continuous')?.checked)return;let next=card.nextElementSibling;while(next?.hidden)next=next.nextElementSibling;next?.querySelector('audio')?.play().catch(()=>{get('now-playing').textContent='Premi play per continuare.';});});
-    }
-    card.firstElementChild.textContent = title;
-    card.lastElementChild.setAttribute('aria-label', `Riproduci ${title}`);
-    if (card !== nextCard) results.insertBefore(card, nextCard);
-    nextCard = card.nextElementSibling;
-  }
-  filterSongs();
+  updateSongStudio(songs);
 }
 
 async function loadJson(url, options) {
@@ -640,11 +611,8 @@ function syncNotebook(){
  toggle.setAttribute('aria-pressed',String(savedOnly));
  get('saved-count').textContent=String(records.filter(r=>savedIds.has(r.id)).length);
 }
-function filterSongs(){
- const input=get('song-search'),results=get('songs-results');if(!input||!results)return;
- const q=normalizeSearch(input.value);let n=0;
- for(const card of results.children){const match=wordMatch(q,normalizeSearch(card.firstElementChild.textContent));card.hidden=!match;if(match)n++;}
- get('song-filter-status').textContent=q?n+' brani trovati':'';
+function filterSongs() {
+  filterSongStudio();
 }
 function setupEditorial(data){
  const atlas=get('editorial-atlas');
