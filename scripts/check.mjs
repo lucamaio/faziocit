@@ -232,4 +232,13 @@ assert.ok(editorialCss.includes('--editorial-type:var(--type)'));
 assert.ok(!/Georgia|Times New Roman|--editorial-serif/.test(editorialCss));
 console.log('Tipografia Roboto uniforme verificata.');
 
+const {findImageQuote}=await import('../public/assets/gallery-matches.js');
+const samples=[
+ {id:'image-test',title:'Quando avevo i capelli',transcript:'Quando avevo i capelli, le femmine mi cadevano intorno!'},
+ {id:'file:nuovo',title:'La tecnologia è incredibile'}
+];
+assert.equal(findImageQuote({id:'home-01'},combined)?.id,'cit-2025-001');
+assert.equal(findImageQuote(samples[1],[{id:'one',text:'Faccio qualcosa completamente diverso'}]),null);
+assert.ok(findImageQuote(samples[0],combined));
+console.log('Associazione automatica immagini-citazioni verificata.');
 await import('./live-check.mjs');

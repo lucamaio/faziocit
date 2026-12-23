@@ -102,6 +102,7 @@ jobs:
         with:
           ref: main
           persist-credentials: false
+          fetch-depth: 0
       - run: node scripts/check.mjs
       - run: node scripts/media.mjs
       - uses: actions/upload-pages-artifact@v3
