@@ -152,5 +152,14 @@
     "credit": "FF",
     "issue": 18,
     "source": "https://github.com/lucamaio/faziocit/issues/18"
+  },
+  {
+    "id": "cit-proposta-19",
+    "text": "Il mio cervello lavora per 6 cristiani.",
+    "date": "2026-12-23",
+    "period": "2026-12",
+    "credit": "FF",
+    "issue": 19,
+    "source": "https://github.com/lucamaio/faziocit/issues/19"
   }
 ]
