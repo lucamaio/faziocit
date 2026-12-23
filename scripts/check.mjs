@@ -212,9 +212,20 @@ for(const y of ['2025','2026','2027']){
 assert.equal(yearMetrics([],2027).total,0);
 for(const name of ['index','cerca','anni','2025','2026','2027','galleria','canzoni','wrapped']){
  const html=readFileSync(new URL(name+'.html',publicPath),'utf8');
- assert.ok(html.includes('editorial.css?v=2'));
+ assert.match(html, /assets\/editorial\.css\?v=\d+/);
 }
 console.log('Edizione editoriale verificata.');
+
+// La pagina Canzoni dispone di un lettore unico e di un catalogo accessibile.
+const songPage = readFileSync(new URL('canzoni.html', publicPath), 'utf8');
+for (const id of ['song-player', 'songs-results', 'song-search', 'song-toggle', 'song-continuous', 'song-surprise']) {
+ assert.ok(songPage.includes('id="' + id + '"'));
+}
+assert.match(songPage, /assets\/songs\.css\?v=\d+/);
+const songPlayerSource = readFileSync(new URL('assets/songs.js', publicPath), 'utf8');
+assert.ok(songPlayerSource.includes('export function updateSongStudio'));
+assert.ok(songPlayerSource.includes('export function filterSongStudio'));
+console.log('Lettore Canzoni verificato.');
 
 const editorialCss=readFileSync(new URL('assets/editorial.css',publicPath),'utf8');
 assert.ok(editorialCss.includes('--editorial-type:var(--type)'));
