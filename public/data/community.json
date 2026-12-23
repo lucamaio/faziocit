@@ -179,5 +179,14 @@
     "credit": "FF",
     "issue": 23,
     "source": "https://github.com/lucamaio/faziocit/issues/23"
+  },
+  {
+    "id": "cit-proposta-24",
+    "text": "Il mio telefono è sensibile.",
+    "date": "2026-12-23",
+    "period": "2026-12",
+    "credit": "FF",
+    "issue": 24,
+    "source": "https://github.com/lucamaio/faziocit/issues/24"
   }
 ]
