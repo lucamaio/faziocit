@@ -143,5 +143,14 @@
     "credit": "FF",
     "issue": 17,
     "source": "https://github.com/lucamaio/faziocit/issues/17"
+  },
+  {
+    "id": "cit-proposta-18",
+    "text": "Tu con questa voce sei sexy.",
+    "date": "2026-12-23",
+    "period": "2026-12",
+    "credit": "FF",
+    "issue": 18,
+    "source": "https://github.com/lucamaio/faziocit/issues/18"
   }
 ]
