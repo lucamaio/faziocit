@@ -170,5 +170,14 @@
     "credit": "FF",
     "issue": 20,
     "source": "https://github.com/lucamaio/faziocit/issues/20"
+  },
+  {
+    "id": "cit-proposta-23",
+    "text": "Non ho bisogno di soldi sono ricco dentro.",
+    "date": "2026-12-23",
+    "period": "2026-12",
+    "credit": "FF",
+    "issue": 23,
+    "source": "https://github.com/lucamaio/faziocit/issues/23"
   }
 ]
