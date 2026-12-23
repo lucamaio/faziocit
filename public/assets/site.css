@@ -410,3 +410,17 @@ dialog.wrapped-fullscreen-dialog {width:100%;height:100%;max-width:none;max-heig
 .spell-panel>p:first-child{font-weight:750}.spell-hint{font-size:.77rem;line-height:1.45;color:var(--muted)}
 .spell-list{display:flex;flex-wrap:wrap;gap:.35rem}
 .spell-choice{color:var(--red-deep);background:var(--card);border:1px solid var(--field-rule);border-radius:.4rem;padding:.3rem .45rem;font-size:.78rem}
+
+/* Media: sorting, upload dates, and conservative links to matching quotes. */
+.gallery-sortbar{display:flex;flex-wrap:wrap;align-items:center;gap:.55rem .8rem;margin:.75rem 0 1.1rem}
+.gallery-sortbar label{font-size:.84rem;font-weight:730;color:var(--ink)}
+.gallery-sortbar select{min-height:2.6rem;min-width:13rem;max-width:100%;padding:.4rem .7rem;border:1px solid var(--field-rule);border-radius:.62rem;background:var(--card);color:var(--ink);font:inherit;font-size:.85rem}
+.gallery-sortbar p{color:var(--muted);font-size:.75rem;line-height:1.4;flex:1 1 17rem}
+.gallery-upload-date{display:block;font-size:.73rem;color:var(--muted);padding:0 .9rem .7rem;margin-top:-.28rem}
+.gallery-related-quote{margin:.05rem .85rem .75rem;padding:.75rem .85rem;background:var(--rose-surface);border-radius:.55rem;font-size:.82rem;line-height:1.44}
+.gallery-related-quote p{color:var(--ink);overflow-wrap:anywhere}
+.gallery-related-link{display:inline-block;margin-top:.42rem;text-decoration:none;color:var(--red-deep);font-weight:770}
+.gallery-related-link:hover{text-decoration:underline}
+.share-button{color:var(--red-deep);border-color:var(--field-rule);background:var(--card)}
+.share-button:hover{background:var(--rose-surface)}
+@media(max-width:30rem){.gallery-sortbar{align-items:stretch}.gallery-sortbar select{flex:1}}

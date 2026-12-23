@@ -3,14 +3,17 @@ import { normalizeSearch, proposalUrl } from './proposal.js';
 import { authorKey, authorOptions } from './authors.js';
 import { chronological, availableYears, yearHref } from './archive-order.js';
 import { wordAtlas, yearMetrics } from './editorial-data.js';
-import { createGalleryViewer, imageSource } from './gallery-viewer.js?v=2';
+import { createGalleryViewer, imageSource } from './gallery-viewer.js?v=3';
 import { applyImageChanges } from './image-changes.js';
 import { createImageEditor } from './image-editor.js';
 import { applyChanges } from './quote-changes.js';
 import { createQuoteEditor } from './quote-editor.js';
 import { installSpelling } from './spelling.js';
 import { photoVote, quoteVote, voteCountsUrl, voteUrl } from './vote.js?v=2';
-import { updateSongStudio, filterSongStudio } from './songs.js?v=1';
+import { updateSongStudio, filterSongStudio } from './songs.js?v=3';
+import {shareButton} from './share.js?v=1';
+import {findImageQuote} from './gallery-matches.js?v=1';
+import {sortMediaItems,uploadLabel} from './media-sort.js?v=1';
 
 const get = (id) => document.getElementById(id);
 const months = Array.from({ length: 12 }, (_, index) => {
@@ -45,6 +48,8 @@ let galleryPage = Number.isSafeInteger(requestedGalleryPage) && requestedGallery
 const quoteEditor = search ? createQuoteEditor() : null;
 let gallery = [];
 let visibleGallery = [];
+let galleryQuotes=[];
+const gallerySort=get('gallery-sort');
 const imageEditor = gallerySearch ? createImageEditor() : null;
 const galleryViewer = gallerySearch ? createGalleryViewer(get('image-dialog'),(record,operation,trigger)=>imageEditor.open(record,operation,trigger)) : null;
 let voteCounts = {};
@@ -124,6 +129,7 @@ function quoteCard(record) {
   }
   const actions=element('div','quote-actions');
   actions.append(voteControl(quoteVote(record), record.text));
+  actions.append(shareButton({title:'Citazione · FazioCit',text:record.text,url:'cerca.html#'+encodeURIComponent(record.id)}));
   const save=element('button','quote-manage notebook-button');save.type='button';
   function syncSave(){const active=savedIds.has(record.id);save.setAttribute('aria-pressed',String(active));save.textContent=active?'★ Salvata':'☆ Salva';}
   syncSave();save.addEventListener('click',()=>{if(savedIds.has(record.id))savedIds.delete(record.id);else savedIds.add(record.id);try{localStorage.setItem(savedKey,JSON.stringify([...savedIds]));}catch{save.title='Salvataggio disponibile solo per questa sessione';}syncSave();syncNotebook();if(savedOnly)renderArchive();});actions.append(save);
@@ -350,6 +356,9 @@ function galleryHighlights() {
   return selected.slice(0, 6);
 }
 
+function galleryOrdered(items) {
+ return sortMediaItems(items,gallerySort?.value??'recent',item=>voteCount(photoVote(item)));
+}
 function galleryCard(record, viewerList = visibleGallery, highlightLabel = '') {
   const item = element('article', 'gallery-item');
   const target = photoVote(record);
@@ -370,9 +379,14 @@ function galleryCard(record, viewerList = visibleGallery, highlightLabel = '') {
   thumb.append(img);
   if (highlightLabel) thumb.append(element('span', 'gallery-featured-badge', highlightLabel));
   card.append(thumb, element('span', 'gallery-caption', record.title));
+  const when=uploadLabel(record);
+  const added=element(when?'time':'span','gallery-upload-date',when?'Caricata il '+when:'Data di caricamento non disponibile');
+  if(when)added.dateTime=record.uploadedAt;
+  card.append(added);
   card.addEventListener('click', () => galleryViewer.open(viewerList, record, card));
   const actions = element('div', 'gallery-manage-actions');
   actions.append(voteControl(target, record.title));
+  actions.append(shareButton({title:record.title+' · FazioCit',url:'galleria.html#'+encodeURIComponent(target)}));
   for (const [operation, label] of [['rename', 'Modifica titolo'], ['delete', 'Elimina']]) {
     const button = element('button', 'quote-manage' + (operation === 'delete' ? ' quote-remove' : ''), label);
     button.type = 'button';
@@ -380,7 +394,16 @@ function galleryCard(record, viewerList = visibleGallery, highlightLabel = '') {
     button.addEventListener('click', () => imageEditor.open(record, operation, button));
     actions.append(button);
   }
-  item.append(card, actions);
+  item.append(card);
+  if(record.relatedQuote){
+    const related=element('div','gallery-related-quote');
+    const text=record.relatedQuote.text;
+    related.append(element('p','','“'+(text.length>115?text.slice(0,112).trimEnd()+'…':text)+'”'));
+    const link=element('a','gallery-related-link','Citazione originale ↗');
+    link.href='cerca.html#'+encodeURIComponent(record.relatedQuote.id);
+    related.append(link);item.append(related);
+  }
+  item.append(actions);
   return item;
 }
 
@@ -450,8 +473,7 @@ function renderGallery() {
   const collection = galleryKind === 'featured'
     ? galleryHighlights().map(({ record }) => record)
     : gallery.filter((item) => galleryKind === 'all' || (item.collection ?? 'uploaded') === galleryKind);
-  const matches = collection.filter((item) => wordMatch(query, item.searchIndex));
-  if (ranked) matches.sort((a, b) => voteCount(photoVote(b)) - voteCount(photoVote(a)));
+  const matches = galleryOrdered(collection.filter((item) => wordMatch(query, item.searchIndex)));
   visibleGallery = matches;
   const pages = Math.max(1, Math.ceil(matches.length / galleryPageSize));
   galleryPage = Math.max(1, Math.min(galleryPage, pages));
@@ -550,18 +572,16 @@ function setupVotes() {
   sort.type = 'button';
   sort.disabled = true;
   sort.setAttribute('aria-pressed', 'false');
-  toolbar.append(instructions, sort);
+  const gallerySortActive=Boolean(gallerySort);
+  toolbar.append(instructions);
+  if(!gallerySortActive)toolbar.append(sort);
   const anchor = search ? archiveStatus.closest('.results-bar') : get('gallery-status');
   anchor.before(toolbar);
   const redraw = search ? renderArchive : renderGallery;
 
-  sort.addEventListener('click', () => {
+  if(!gallerySortActive)sort.addEventListener('click', () => {
     ranked = !ranked;
     sort.setAttribute('aria-pressed', String(ranked));
-    if (gallerySearch) {
-      galleryPage = 1;
-      syncGalleryPageUrl();
-    }
     redraw();
   });
   watchUpdates(async () => {
@@ -574,7 +594,7 @@ function setupVotes() {
     votesAvailable = true;
     sort.disabled = false;
     if (gallerySearch) renderGalleryHighlights();
-    if (ranked || (gallerySearch && galleryKind === 'featured')) redraw();
+    if (ranked || (gallerySearch && (galleryKind === 'featured' || gallerySort?.value === 'votes'))) redraw();
     else {
       for (const link of document.querySelectorAll('[data-vote-target]')) {
         link.querySelector('.vote-count').textContent = voteLabel(link.dataset.voteTarget);
@@ -698,6 +718,9 @@ if (search) window.addEventListener('hashchange', () => {
 let archiveSignature, imageSignature, homeImageSignature;
 const homePage = document.body.classList.contains('home-page');
 if (gallerySearch) {
+  gallerySort?.addEventListener('change',()=>{
+    galleryPage=1;syncGalleryPageUrl();renderGallery();
+  });
   gallerySearch.addEventListener('input', () => {
     galleryPage = 1;
     syncGalleryPageUrl();
@@ -715,6 +738,7 @@ if (!openLegacyGallery()) subscribePublished((data) => {
   if (nextArchive !== archiveSignature) {
     archiveSignature = nextArchive;
     const quotes = applyChanges([...data.archive, ...data.community], data.changes);
+    if(gallerySearch)galleryQuotes=quotes;
     updateYearNavigation(quotes);
     setupYears(quotes);
     setupEditorial(quotes);
@@ -746,18 +770,23 @@ if (!openLegacyGallery()) subscribePublished((data) => {
     }
   }
   if (gallerySearch) {
-    const nextImages = JSON.stringify([data.media.images, data.gallery, data.imageChanges]);
+    const nextImages = JSON.stringify([data.media.images, data.gallery, data.imageChanges, archiveSignature]);
     if (nextImages !== imageSignature) {
       const firstGalleryLoad = imageSignature === undefined;
       imageSignature = nextImages;
       gallery = applyImageChanges([...data.media.images, ...data.gallery], data.imageChanges)
-        .map(item => ({ ...item, searchIndex: normalizeSearch(`${item.title} ${item.transcript ?? ''}`) }));
+        .map(item=>{
+          const relatedQuote=findImageQuote(item,galleryQuotes);
+          return {...item,relatedQuote,searchIndex:normalizeSearch(
+            [item.title,item.transcript,relatedQuote?.text].filter(Boolean).join(' ')
+          )};
+        });
       const linked = firstGalleryLoad
         ? gallery.find((item) => location.hash === `#${encodeURIComponent(photoVote(item))}`)
         : null;
       if (linked) {
         galleryKind = 'all';
-        galleryPage = Math.floor(gallery.indexOf(linked) / galleryPageSize) + 1;
+        galleryPage = Math.floor(galleryOrdered(gallery).findIndex(item=>photoVote(item)===photoVote(linked)) / galleryPageSize) + 1;
       }
       renderGalleryHighlights();
       renderGallery();

@@ -7,9 +7,9 @@
   <meta name="description" content="Le vignette e le illustrazioni originali di FazioCit.">
   <title>Galleria · FazioCit</title>
   <link rel="icon" href="assets/icon.svg?v=3" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/site.css?v=13">
-  <link rel="stylesheet" href="assets/gallery-viewer.css?v=2">
-  <script type="module" src="assets/site.js?v=19"></script>
+  <link rel="stylesheet" href="assets/site.css?v=14">
+  <link rel="stylesheet" href="assets/gallery-viewer.css?v=3">
+  <script type="module" src="assets/site.js?v=23"></script>
   <link rel="stylesheet" href="assets/editorial.css?v=3">
 </head>
 <body data-edition="galleria">
@@ -75,6 +75,17 @@
         <button type="button" data-gallery-kind="home" aria-pressed="false">Dalla home</button>
         <button type="button" data-gallery-kind="uploaded" aria-pressed="false">Caricate</button>
       </div>
+      <div class="gallery-sortbar">
+        <label for="gallery-sort">Ordina le immagini</label>
+        <select id="gallery-sort" aria-label="Ordina le immagini della galleria">
+          <option value="recent">Caricate di recente</option>
+          <option value="oldest">Caricate meno di recente</option>
+          <option value="votes">Più votate</option>
+          <option value="title">Titolo A–Z</option>
+          <option value="title-desc">Titolo Z–A</option>
+        </select>
+        <p>Data di caricamento: prima aggiunta al repository GitHub, quando disponibile.</p>
+      </div>
       <p class="gallery-status" id="gallery-status" role="status">Caricamento delle vignette…</p>
       <div id="gallery-results" class="gallery-grid"></div>
       <nav id="gallery-pagination" class="gallery-pagination" aria-label="Pagine della galleria" hidden></nav>
@@ -115,6 +126,7 @@
     <div class="photo-toolbar">
       <div class="photo-heading"><p class="photo-eyebrow">FazioCit / Galleria</p><h2 id="image-title"></h2></div>
       <div class="photo-tools">
+        <button id="image-share" type="button" class="photo-tool" aria-label="Condividi immagine">↗ <span>Condividi</span></button>
         <a id="image-download" class="photo-tool" download aria-label="Scarica foto"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg><span>Scarica</span></a>
         <button id="image-fullscreen" type="button" class="photo-tool" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M21 16v5h-5M8 21H3v-5"/></svg><span id="image-fullscreen-label">Schermo intero</span></button>
         <button id="image-rename" type="button" class="photo-tool" aria-label="Modifica titolo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m15 5 4 4M4 20l4-1L20 7l-4-4L4 15z"/></svg>Modifica titolo</button>
@@ -128,7 +140,7 @@
       <button id="image-prev" type="button" class="photo-arrow photo-prev" aria-label="Foto precedente">‹</button>
       <button id="image-next" type="button" class="photo-arrow photo-next" aria-label="Foto successiva">›</button>
     </div>
-    <div class="photo-footer"><p id="image-transcript" hidden></p><p id="image-position" class="photo-position" role="status" aria-live="polite"></p></div>
+    <div class="photo-footer"><p id="image-transcript" hidden></p><a id="image-quote-link" class="photo-quote-link" href="cerca.html" hidden>Leggi la citazione originale ↗</a><p id="image-position" class="photo-position" role="status" aria-live="polite"></p></div>
   </div>
 </dialog>
 </body>

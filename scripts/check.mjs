@@ -241,4 +241,24 @@ assert.equal(findImageQuote({id:'home-01'},combined)?.id,'cit-2025-001');
 assert.equal(findImageQuote(samples[1],[{id:'one',text:'Faccio qualcosa completamente diverso'}]),null);
 assert.ok(findImageQuote(samples[0],combined));
 console.log('Associazione automatica immagini-citazioni verificata.');
+
+const {sortMediaItems,uploadTime,uploadLabel}=await import('../public/assets/media-sort.js');
+const mediaCases=[
+ {title:'B',file:'b.mp3',uploadedAt:'2026-03-01T10:00:00Z'},
+ {title:'A',file:'a.mp3',uploadedAt:null},
+ {title:'C',file:'c.mp3',uploadedAt:'2026-01-01T10:00:00Z'}
+];
+assert.deepEqual(sortMediaItems(mediaCases,'recent').map(x=>x.title),['B','C','A']);
+assert.deepEqual(sortMediaItems(mediaCases,'oldest').map(x=>x.title),['C','B','A']);
+assert.deepEqual(sortMediaItems(mediaCases,'title').map(x=>x.title),['A','B','C']);
+assert.deepEqual(sortMediaItems(mediaCases,'votes',item=>item.title==='C'?4:0).map(x=>x.title),['C','B','A']);
+assert.equal(uploadTime(mediaCases[1]),null);
+assert.ok(uploadLabel(mediaCases[0]));
+const galleryPage=readFileSync(new URL('galleria.html',publicPath),'utf8');
+assert.ok(galleryPage.includes('id="gallery-sort"'));
+assert.ok(galleryPage.includes('id="image-quote-link"'));
+assert.ok(galleryPage.includes('id="image-share"'));
+assert.ok(songPage.includes('id="song-sort"'));
+assert.ok(songPage.includes('id="song-share"'));
+console.log('Ordinamento media e condivisione verificati.');
 await import('./live-check.mjs');

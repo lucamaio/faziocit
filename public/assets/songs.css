@@ -143,3 +143,15 @@ body[data-edition="canzoni"] { --music-deep:#211b2a; --music-purple:#473348; --m
  .songs-vinyl {animation:none!important;}
  .song-track,.songs-small-control,.songs-play-control,.songs-surprise {transition:none!important;}
 }
+
+/* Sorting and share controls */
+.songs-sort-label{display:flex;align-items:center;gap:.45rem;white-space:nowrap;color:var(--muted);font-size:.77rem;font-weight:730}
+.songs-sort-label select{min-height:2.55rem;min-width:10.4rem;padding:.45rem .6rem;border:1px solid var(--field-rule);border-radius:.6rem;font:inherit;color:var(--ink);background:var(--card);cursor:pointer}
+.song-upload-date{display:block;color:var(--muted);font-size:.71rem;margin-top:.25rem;font-weight:540}
+.songs-player-links{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:.65rem}
+.songs-player-links button{border:0;background:transparent;color:#67425c;font-weight:750;font-size:.77rem;cursor:pointer}
+.songs-player-links button:hover:not(:disabled){text-decoration:underline}
+.songs-player-links button:disabled{opacity:.45;cursor:default}
+.song-track-share{border:1px solid #e0d2dd;background:#fffdf9;color:#583b52;border-radius:.55rem;padding:.44rem .6rem;min-height:2.35rem;font:inherit;font-size:.73rem;font-weight:740;cursor:pointer;white-space:nowrap}
+.song-track-share:hover{background:#f2e7ee}
+@media(max-width:34rem){.song-track-share{font-size:0;width:2.15rem;height:2.15rem;min-height:0;padding:0}.song-track-share::before{content:"↗";font-size:1.24rem}.songs-sort-label{width:100%;justify-content:space-between}.songs-sort-label select{flex:1;max-width:15rem}}

@@ -1,3 +1,5 @@
+import {shareContent} from './share.js?v=1';
+import {photoVote} from './vote.js?v=2';
 export function imageSource(record){return record.file??`assets/gallery/${record.id}.webp`;}
 
 export function imageFilename(record){const raw=imageSource(record).split('/').at(-1);try{return decodeURIComponent(raw);}catch{return raw;}}
@@ -9,6 +11,7 @@ export function createGalleryViewer(dialog,manage){
  const viewer=get('photo-viewer'),image=get('gallery-image'),title=get('image-title'),transcript=get('image-transcript');
  const prev=get('image-prev'),next=get('image-next'),counter=get('image-position');
  const fullscreen=get('image-fullscreen'),fullLabel=get('image-fullscreen-label'),download=get('image-download'),close=get('image-close'),feedback=get('image-feedback');
+ const related=get('image-quote-link'),share=get('image-share');
  let items=[],index=0,opener=null,fallback=false;
  function active(){return document.fullscreenElement===viewer||fallback;}
  function syncFullscreen(){fullscreen.setAttribute('aria-pressed',String(active()));fullLabel.textContent=active()?'Esci da schermo intero':'Schermo intero';}
@@ -17,6 +20,13 @@ export function createGalleryViewer(dialog,manage){
    title.textContent=record.title;image.alt=record.title;feedback.textContent='';image.src=imageSource(record);
    transcript.textContent=record.transcript??'';transcript.hidden=!record.transcript;
    download.href=imageSource(record);download.download=imageFilename(record);
+   if(related){
+     related.hidden=!record.relatedQuote;
+     if(record.relatedQuote){
+       related.href='cerca.html#'+encodeURIComponent(record.relatedQuote.id);
+       related.title=record.relatedQuote.text;
+     }
+   }
    counter.textContent=(index+1)+' / '+items.length;
    prev.disabled=index===0;next.disabled=index===items.length-1;
    viewer.scrollTop=0;
@@ -31,6 +41,10 @@ export function createGalleryViewer(dialog,manage){
    if(viewer.requestFullscreen&&document.fullscreenEnabled){try{await viewer.requestFullscreen();syncFullscreen();return;}catch{}}
    fallback=true;dialog.classList.add('photo-immersive');syncFullscreen();
  }
+ share?.addEventListener('click',()=>{
+   const record=items[index];if(!record)return;
+   shareContent({title:record.title+' · FazioCit',url:'galleria.html#'+encodeURIComponent(photoVote(record))},share);
+ });
  prev.addEventListener('click',()=>move(-1));next.addEventListener('click',()=>move(1));
  fullscreen.addEventListener('click',toggleFullscreen);
  for(const [id,operation] of [['image-rename','rename'],['image-remove','delete']]){

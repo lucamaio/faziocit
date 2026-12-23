@@ -1,6 +1,9 @@
+import {shareButton,shareContent} from './share.js?v=1';
+import {sortMediaItems,uploadLabel} from './media-sort.js?v=1';
 // Lettore dedicato FazioCit Records: un solo elemento audio per tutta la playlist.
 const node = (id) => document.getElementById(id);
 let catalog = [];
+let sourceCatalog = [];
 let currentFile = null;
 let player = null;
 let isReady = false;
@@ -66,6 +69,7 @@ function syncPlayer() {
     : player.ended ? 'Ascolto terminato · Riascolta quando vuoi'
     : 'Pronto all’ascolto · Premi play';
   node('song-download').hidden = !song;
+  node('song-share').disabled = !song;
   if (song) {
     node('song-download').href = song.file;
     try {
@@ -137,6 +141,7 @@ function createSongRow(song, index) {
   const card = el('article', 'song-track');
   card.dataset.file = song.file;
   card.dataset.title = song.title;
+  card.dataset.uploadedAt = song.uploadedAt ?? '';
   card.setAttribute('role', 'listitem');
   const main = el('div', 'song-track-primary');
   const number = el('span', 'song-track-number', String(index + 1).padStart(2, '0'));
@@ -145,6 +150,10 @@ function createSongRow(song, index) {
   cover.append(el('span', '', '“'));
   const details = el('div', 'song-track-details');
   details.append(el('h3', '', song.title), el('p', '', 'FazioCit Records'));
+  const published=uploadLabel(song);
+  const added=el(published?'time':'span','song-upload-date',published?'Caricato il '+published:'Data di caricamento non disponibile');
+  if(published)added.dateTime=song.uploadedAt;
+  details.append(added);
   main.append(number, cover, details);
   const actions = el('div', 'song-track-actions');
   const extension = song.file.split('.').pop().split('?')[0].toUpperCase();
@@ -159,7 +168,9 @@ function createSongRow(song, index) {
   play.type = 'button';
   play.append(el('span', 'song-track-play-glyph', '▶'));
   play.addEventListener('click', () => toggleCurrent(song.file));
-  actions.append(download, play);
+  const shared=new URL('canzoni.html',location.href);
+  shared.searchParams.set('brano',song.file);
+  actions.append(shareButton({title:song.title+' · FazioCit Records',url:shared.href,className:'song-track-share'}),download,play);
   card.append(main, actions);
   // Anche il titolo e la copertina avviano l'ascolto.
   const infoButton = el('button', 'song-track-open');
@@ -174,6 +185,13 @@ function initialize() {
   if (isReady || !node('song-player')) return;
   isReady = true;
   player = node('song-player');
+  node('song-sort')?.addEventListener('change',()=>updateSongStudio(sourceCatalog));
+  node('song-share')?.addEventListener('click',()=>{
+    const active=selected();if(!active)return;
+    const url=new URL('canzoni.html',location.href);
+    url.searchParams.set('brano',active.file);
+    shareContent({title:active.title+' · FazioCit Records',url:url.href},node('song-share'));
+  });
   player.addEventListener('play', syncPlayer);
   player.addEventListener('pause', syncPlayer);
   player.addEventListener('ended', () => {
@@ -231,14 +249,15 @@ export function updateSongStudio(songs) {
   for (const song of songs) {
     if (!song || typeof song.title !== 'string' || typeof song.file !== 'string') continue;
     if (!song.file.startsWith('media/canzoni/')) continue;
-    if (!distinct.has(song.file)) distinct.set(song.file, { title: song.title, file: song.file });
+    if (!distinct.has(song.file)) distinct.set(song.file, {title:song.title,file:song.file,uploadedAt:song.uploadedAt??null});
   }
-  catalog = Array.from(distinct.values());
+  sourceCatalog=Array.from(distinct.values());
+  catalog=sortMediaItems(sourceCatalog,node('song-sort')?.value??'recent');
   const list = node('songs-results');
   const oldRows = new Map(Array.from(list.children).map((card) => [card.dataset.file, card]));
   const nextRows = catalog.map((song, index) => {
     const old = oldRows.get(song.file);
-    if (!old || old.dataset.title !== song.title) return createSongRow(song, index);
+    if (!old || old.dataset.title !== song.title || old.dataset.uploadedAt !== (song.uploadedAt??'')) return createSongRow(song, index);
     old.querySelector('.song-track-number').textContent = String(index + 1).padStart(2, '0');
     return old;
   });
@@ -252,7 +271,8 @@ export function updateSongStudio(songs) {
     player.removeAttribute('src');
     player.load();
   } else if (!selected()) {
-    choose(catalog[0].file);
+    const requested=new URLSearchParams(location.search).get('brano');
+    choose(catalog.find(item=>item.file===requested)?.file??catalog[0].file);
   }
   filterSongStudio();
   syncPlayer();
