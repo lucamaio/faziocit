@@ -9,8 +9,8 @@
   <link rel="icon" href="assets/icon.svg?v=3" type="image/svg+xml">
   <link rel="stylesheet" href="assets/site.css?v=13">
   <link rel="stylesheet" href="assets/gallery-viewer.css?v=2">
-  <script type="module" src="assets/site.js?v=18"></script>
-  <link rel="stylesheet" href="assets/editorial.css?v=2">
+  <script type="module" src="assets/site.js?v=19"></script>
+  <link rel="stylesheet" href="assets/editorial.css?v=3">
 </head>
 <body data-edition="galleria">
   <a class="skip" href="#contenuto">Vai al contenuto</a>
@@ -45,7 +45,22 @@
       </div>
     </section>
     <section class="gallery wrap" id="galleria" aria-label="Illustrazioni">
-      <div class="editorial-media-intro"><div><p class="editorial-label">Visual collection</p><h2>Una storia per immagine.</h2><p>Esplora la raccolta per tipologia oppure lasciati sorprendere.</p></div><button id="gallery-surprise" type="button" class="button button-dark" disabled>Scopri un’immagine ↗</button></div><div class="media-toolbar">
+      <div class="editorial-media-intro"><div><p class="editorial-label">Visual collection</p><h2>Una storia per immagine.</h2><p>Esplora la raccolta per tipologia oppure lasciati sorprendere.</p></div><button id="gallery-surprise" type="button" class="button button-dark" disabled>Scopri un’immagine ↗</button></div>
+      <section class="gallery-highlights" id="gallery-highlights" aria-labelledby="gallery-highlights-title" hidden>
+        <div class="gallery-highlights-heading">
+          <div>
+            <p class="editorial-label">La selezione FazioCit</p>
+            <h2 id="gallery-highlights-title">Le immagini da non perdere.</h2>
+            <p>Le vignette più iconiche e quelle preferite dalla community, in un’unica raccolta.</p>
+          </div>
+        </div>
+        <div id="gallery-highlight-results" class="gallery-grid gallery-featured-grid"></div>
+      </section>
+      <div class="gallery-archive-head" id="gallery-archive">
+        <div><p class="editorial-label">Archivio visivo</p><h2>Esplora la galleria</h2></div>
+        <p>Sfoglia la raccolta pagina per pagina, cerca un titolo o filtra per tipologia.</p>
+      </div>
+      <div class="media-toolbar">
         <label class="search gallery-search">
           <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="10.7" cy="10.7" r="6.3"/><path d="m16 16 4.3 4.3"/></svg>
           <input id="gallery-search" type="search" placeholder="Cerca nelle vignette…" aria-label="Cerca nelle vignette" autocomplete="off">
@@ -53,8 +68,16 @@
         <a class="button button-dark" href="https://github.com/lucamaio/faziocit/upload/main/public/media/immagini" target="_blank" rel="noopener" aria-describedby="gallery-upload-help" data-media-upload>Carica immagini su GitHub</a>
       </div>
       <p class="upload-help" id="gallery-upload-help">Con l’account proprietario, carica un file JPG, PNG, WebP, GIF o AVIF fino a 25 MiB. Su GitHub conferma con <strong>Commit changes</strong> per pubblicarlo. Il nome del file sarà il titolo dell’immagine.</p>
-      <div class="gallery-categories" aria-label="Filtra raccolta"><button type="button" data-gallery-kind="all" aria-pressed="true">Tutte</button><button type="button" data-gallery-kind="gallery" aria-pressed="false">Vignette</button><button type="button" data-gallery-kind="home" aria-pressed="false">In evidenza</button><button type="button" data-gallery-kind="uploaded" aria-pressed="false">Caricate</button></div><p class="gallery-status" id="gallery-status" role="status">Caricamento delle vignette…</p>
+      <div class="gallery-categories" aria-label="Filtra raccolta">
+        <button type="button" data-gallery-kind="all" aria-pressed="true">Tutte</button>
+        <button type="button" data-gallery-kind="featured" aria-pressed="false">In evidenza</button>
+        <button type="button" data-gallery-kind="gallery" aria-pressed="false">Vignette</button>
+        <button type="button" data-gallery-kind="home" aria-pressed="false">Dalla home</button>
+        <button type="button" data-gallery-kind="uploaded" aria-pressed="false">Caricate</button>
+      </div>
+      <p class="gallery-status" id="gallery-status" role="status">Caricamento delle vignette…</p>
       <div id="gallery-results" class="gallery-grid"></div>
+      <nav id="gallery-pagination" class="gallery-pagination" aria-label="Pagine della galleria" hidden></nav>
     </section>
   </main>
 

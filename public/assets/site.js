@@ -18,6 +18,9 @@ const months = Array.from({ length: 12 }, (_, index) => {
 });
 const fullDate = new Intl.DateTimeFormat('it-IT', { dateStyle: 'long', timeZone: 'UTC' });
 const featureOrder = ['home-03', 'home-01', 'home-02', 'home-04', 'home-05', 'home-06', 'home-07', 'home-08'];
+// Selezione editoriale: le immagini più rappresentative restano visibili anche prima dei primi voti.
+const iconicGalleryIds = ['gallery-20', 'gallery-12', 'gallery-04', 'gallery-09', 'home-03', 'gallery-16', 'home-04', 'gallery-02'];
+const galleryPageSize = 12;
 const search = get('quote-search');
 const yearFilter = get('year-filter');
 const monthFilter = get('month-filter');
@@ -36,12 +39,15 @@ const savedKey='faziocit-notebook-v1';
 let savedIds=new Set();
 try{const stored=JSON.parse(localStorage.getItem(savedKey)||'[]');if(Array.isArray(stored))savedIds=new Set(stored.filter(x=>typeof x==='string'));}catch{}
 let galleryKind='all';
+const requestedGalleryPage = Number(new URLSearchParams(location.search).get('pagina'));
+let galleryPage = Number.isSafeInteger(requestedGalleryPage) && requestedGalleryPage > 0 ? requestedGalleryPage : 1;
 const quoteEditor = search ? createQuoteEditor() : null;
 let gallery = [];
 let visibleGallery = [];
 const imageEditor = gallerySearch ? createImageEditor() : null;
 const galleryViewer = gallerySearch ? createGalleryViewer(get('image-dialog'),(record,operation,trigger)=>imageEditor.open(record,operation,trigger)) : null;
 let voteCounts = {};
+let voteControlSequence = 0;
 let votesAvailable = false;
 let ranked = false;
 
@@ -89,7 +95,7 @@ function voteControl(target, name) {
   const heart = element('span', 'vote-heart', '♡');
   heart.setAttribute('aria-hidden', 'true');
   const count = element('span', 'vote-count', voteLabel(target));
-  count.id = `conteggio-${encodeURIComponent(target)}`;
+  count.id = `conteggio-${encodeURIComponent(target)}-${++voteControlSequence}`;
   link.setAttribute('aria-describedby', count.id);
   link.append(heart, element('span', '', 'Vota'), count);
   return link;
@@ -323,10 +329,31 @@ function setupFeatured() {
   show();
 }
 
-function galleryCard(record) {
+function galleryHighlights() {
+  const selected = [];
+  const seen = new Set();
+  const add = (record, label) => {
+    if (!record) return;
+    const target = photoVote(record);
+    if (seen.has(target)) return;
+    seen.add(target);
+    selected.push({ record, label });
+  };
+  const topVoted = gallery.filter((record) => voteCount(photoVote(record)) > 0)
+    .sort((a, b) => voteCount(photoVote(b)) - voteCount(photoVote(a)) || a.title.localeCompare(b.title, 'it'));
+  for (const record of topVoted.slice(0, 3)) add(record, 'Più votata');
+  for (const id of iconicGalleryIds) {
+    add(gallery.find((record) => record.id === id), 'Iconica');
+    if (selected.length >= 6) break;
+  }
+  return selected.slice(0, 6);
+}
+
+function galleryCard(record, viewerList = visibleGallery, highlightLabel = '') {
   const item = element('article', 'gallery-item');
   const target = photoVote(record);
-  item.id = target;
+  // Solo le schede dell'archivio hanno l'ID: nessun duplicato fra evidenza e pagina.
+  if (viewerList === visibleGallery) item.id = target;
   const card = element('button', 'gallery-card');
   card.type = 'button';
   const thumb = element('span', 'gallery-thumb');
@@ -340,27 +367,104 @@ function galleryCard(record) {
     img.height = record.height;
   }
   thumb.append(img);
+  if (highlightLabel) thumb.append(element('span', 'gallery-featured-badge', highlightLabel));
   card.append(thumb, element('span', 'gallery-caption', record.title));
-  card.addEventListener('click', () => galleryViewer.open(visibleGallery, record, card));
-  const actions=element('div','gallery-manage-actions');
-  actions.append(voteControl(target,record.title));
-  for(const [operation,label] of [['rename','Modifica titolo'],['delete','Elimina']]){
-    const button=element('button','quote-manage'+(operation==='delete'?' quote-remove':''),label);
-    button.type='button';button.title='Richiede conferma del proprietario su GitHub';
-    button.addEventListener('click',()=>imageEditor.open(record,operation,button));actions.append(button);
+  card.addEventListener('click', () => galleryViewer.open(viewerList, record, card));
+  const actions = element('div', 'gallery-manage-actions');
+  actions.append(voteControl(target, record.title));
+  for (const [operation, label] of [['rename', 'Modifica titolo'], ['delete', 'Elimina']]) {
+    const button = element('button', 'quote-manage' + (operation === 'delete' ? ' quote-remove' : ''), label);
+    button.type = 'button';
+    button.title = 'Richiede conferma del proprietario su GitHub';
+    button.addEventListener('click', () => imageEditor.open(record, operation, button));
+    actions.append(button);
   }
-  item.append(card,actions);
+  item.append(card, actions);
   return item;
+}
+
+function renderGalleryHighlights() {
+  const section = get('gallery-highlights');
+  if (!section) return;
+  const highlights = galleryHighlights();
+  section.hidden = !highlights.length;
+  const records = highlights.map(({ record }) => record);
+  get('gallery-highlight-results').replaceChildren(...highlights.map(({ record, label }) => galleryCard(record, records, label)));
+}
+
+function syncGalleryPageUrl(push = false) {
+  const url = new URL(location.href);
+  if (galleryPage === 1) url.searchParams.delete('pagina');
+  else url.searchParams.set('pagina', String(galleryPage));
+  if (push) url.hash = '';
+  history[push ? 'pushState' : 'replaceState'](null, '', url.pathname + url.search + url.hash);
+}
+
+function goToGalleryPage(page) {
+  if (page === galleryPage) return;
+  galleryPage = page;
+  renderGallery();
+  syncGalleryPageUrl(true);
+  get('gallery-archive')?.scrollIntoView({
+    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+    block: 'start'
+  });
+}
+
+function renderGalleryPagination(totalPages) {
+  const nav = get('gallery-pagination');
+  if (!nav) return;
+  nav.hidden = totalPages <= 1;
+  if (nav.hidden) {
+    nav.replaceChildren();
+    return;
+  }
+  const button = (label, page, disabled = false, current = false) => {
+    const control = element('button', 'gallery-page-button', label);
+    control.type = 'button';
+    control.disabled = disabled;
+    if (current) control.setAttribute('aria-current', 'page');
+    control.setAttribute('aria-label', current ? 'Pagina ' + page + ', corrente' : 'Vai alla pagina ' + page);
+    if (!disabled && !current) control.addEventListener('click', () => goToGalleryPage(page));
+    return control;
+  };
+  const items = [button('‹ Precedente', galleryPage - 1, galleryPage === 1)];
+  let previous = 0;
+  for (let page = 1; page <= totalPages; page++) {
+    if (page !== 1 && page !== totalPages && Math.abs(page - galleryPage) > 1) continue;
+    if (page - previous > 1) {
+      const dots = element('span', 'gallery-page-ellipsis', '…');
+      dots.setAttribute('aria-hidden', 'true');
+      items.push(dots);
+    }
+    items.push(button(String(page), page, false, page === galleryPage));
+    previous = page;
+  }
+  items.push(button('Successiva ›', galleryPage + 1, galleryPage === totalPages));
+  nav.replaceChildren(...items);
 }
 
 function renderGallery() {
   const query = normalizeSearch(gallerySearch.value);
-  const matches = gallery.filter((item) => (galleryKind==='all'||(item.collection??'uploaded')===galleryKind) && wordMatch(query, item.searchIndex));
+  const collection = galleryKind === 'featured'
+    ? galleryHighlights().map(({ record }) => record)
+    : gallery.filter((item) => galleryKind === 'all' || (item.collection ?? 'uploaded') === galleryKind);
+  const matches = collection.filter((item) => wordMatch(query, item.searchIndex));
   if (ranked) matches.sort((a, b) => voteCount(photoVote(b)) - voteCount(photoVote(a)));
   visibleGallery = matches;
-  if(get('gallery-surprise'))get('gallery-surprise').disabled=!matches.length;
-  get('gallery-status').textContent = `${matches.length} ${matches.length === 1 ? 'illustrazione' : 'illustrazioni'}`;
-  get('gallery-results').replaceChildren(...(matches.length ? matches.map(galleryCard) : [element('p', 'empty', 'Nessuna vignetta corrisponde alla ricerca.')]));
+  const pages = Math.max(1, Math.ceil(matches.length / galleryPageSize));
+  galleryPage = Math.max(1, Math.min(galleryPage, pages));
+  const start = (galleryPage - 1) * galleryPageSize;
+  const pageRecords = matches.slice(start, start + galleryPageSize);
+  if (get('gallery-surprise')) get('gallery-surprise').disabled = !matches.length;
+  const amount = matches.length === 1 ? 'illustrazione' : 'illustrazioni';
+  get('gallery-status').textContent = matches.length
+    ? `${matches.length} ${amount} · Mostrate ${start + 1}–${start + pageRecords.length} · Pagina ${galleryPage} di ${pages}`
+    : 'Nessuna illustrazione corrisponde alla ricerca.';
+  get('gallery-results').replaceChildren(...(pageRecords.length
+    ? pageRecords.map((record) => galleryCard(record))
+    : [element('p', 'empty', 'Prova un’altra ricerca o seleziona un filtro diverso.')]));
+  renderGalleryPagination(pages);
 }
 
 function renderSongs(songs) {
@@ -483,6 +587,10 @@ function setupVotes() {
   sort.addEventListener('click', () => {
     ranked = !ranked;
     sort.setAttribute('aria-pressed', String(ranked));
+    if (gallerySearch) {
+      galleryPage = 1;
+      syncGalleryPageUrl();
+    }
     redraw();
   });
   watchUpdates(async () => {
@@ -494,7 +602,8 @@ function setupVotes() {
     voteCounts = counts;
     votesAvailable = true;
     sort.disabled = false;
-    if (ranked) redraw();
+    if (gallerySearch) renderGalleryHighlights();
+    if (ranked || (gallerySearch && galleryKind === 'featured')) redraw();
     else {
       for (const link of document.querySelectorAll('[data-vote-target]')) {
         link.querySelector('.vote-count').textContent = voteLabel(link.dataset.voteTarget);
@@ -574,7 +683,7 @@ function setupEditorial(data){
 get('saved-toggle')?.addEventListener('click',()=>{savedOnly=!savedOnly;syncNotebook();renderArchive();});
 get('song-search')?.addEventListener('input',filterSongs);
 for(const button of document.querySelectorAll('[data-gallery-kind]')){
- button.addEventListener('click',()=>{galleryKind=button.dataset.galleryKind;for(const b of document.querySelectorAll('[data-gallery-kind]'))b.setAttribute('aria-pressed',String(b===button));renderGallery();});
+ button.addEventListener('click',()=>{galleryKind=button.dataset.galleryKind;galleryPage=1;syncGalleryPageUrl();for(const b of document.querySelectorAll('[data-gallery-kind]'))b.setAttribute('aria-pressed',String(b===button));renderGallery();});
 }
 get('gallery-surprise')?.addEventListener('click',()=>{if(!visibleGallery.length)return;const r=visibleGallery[Math.floor(Math.random()*visibleGallery.length)];galleryViewer.open(visibleGallery,r,get('gallery-surprise'));});
 
@@ -620,7 +729,18 @@ if (search) window.addEventListener('hashchange', () => {
 
 let archiveSignature, imageSignature, homeImageSignature;
 const homePage = document.body.classList.contains('home-page');
-if (gallerySearch) gallerySearch.addEventListener('input', renderGallery);
+if (gallerySearch) {
+  gallerySearch.addEventListener('input', () => {
+    galleryPage = 1;
+    syncGalleryPageUrl();
+    renderGallery();
+  });
+  window.addEventListener('popstate', () => {
+    const page = Number(new URLSearchParams(location.search).get('pagina'));
+    galleryPage = Number.isSafeInteger(page) && page > 0 ? page : 1;
+    renderGallery();
+  });
+}
 
 if (!openLegacyGallery()) subscribePublished((data) => {
   const nextArchive = JSON.stringify([data.archive, data.community, data.changes]);
@@ -664,10 +784,18 @@ if (!openLegacyGallery()) subscribePublished((data) => {
       imageSignature = nextImages;
       gallery = applyImageChanges([...data.media.images, ...data.gallery], data.imageChanges)
         .map(item => ({ ...item, searchIndex: normalizeSearch(`${item.title} ${item.transcript ?? ''}`) }));
+      const linked = firstGalleryLoad
+        ? gallery.find((item) => location.hash === `#${encodeURIComponent(photoVote(item))}`)
+        : null;
+      if (linked) {
+        galleryKind = 'all';
+        galleryPage = Math.floor(gallery.indexOf(linked) / galleryPageSize) + 1;
+      }
+      renderGalleryHighlights();
       renderGallery();
-      if (firstGalleryLoad) {
-        const linked = gallery.find(item => location.hash === `#${encodeURIComponent(photoVote(item))}`);
-        if (linked) get(photoVote(linked))?.scrollIntoView();
+      if (linked) {
+        syncGalleryPageUrl();
+        requestAnimationFrame(() => get(photoVote(linked))?.scrollIntoView({ block: 'center' }));
       }
     }
   }
