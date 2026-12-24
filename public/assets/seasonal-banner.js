@@ -31,7 +31,7 @@ export function installSeasonalBanner() {
   copy.append(title, message);
   inner.append(symbol, copy);
   banner.append(inner);
-  const anchor = document.querySelector('main > .home-hero') ?? header;
+  const anchor = document.querySelector('main > .hero, main > .wrapped-intro') ?? header;
   anchor.after(banner);
 
   let previous = '';
