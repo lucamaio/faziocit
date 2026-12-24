@@ -424,3 +424,37 @@ dialog.wrapped-fullscreen-dialog {width:100%;height:100%;max-width:none;max-heig
 .share-button{color:var(--red-deep);border-color:var(--field-rule);background:var(--card)}
 .share-button:hover{background:var(--rose-surface)}
 @media(max-width:30rem){.gallery-sortbar{align-items:stretch}.gallery-sortbar select{flex:1}}
+
+/* Auguri stagionali, visibili solo nelle date previste. */
+.seasonal-banner {
+  position: relative; overflow: hidden; isolation: isolate;
+  color: #fff9ec; border-block: 1px solid #e8c67b55;
+  background: linear-gradient(110deg, #173b30, #245343 50%, #184332);
+}
+.seasonal-banner[data-season="new-year"] {
+  background: linear-gradient(110deg, #24152f, #533448 53%, #38243d);
+}
+.seasonal-banner::before, .seasonal-banner::after {
+  content: ""; position: absolute; z-index: -1; width: 15rem; aspect-ratio: 1;
+  border: 1px solid #f4d28b44; border-radius: 50%; pointer-events: none;
+  box-shadow: 0 0 0 1.5rem #f4d28b0b, 0 0 0 3rem #f4d28b0b;
+}
+.seasonal-banner::before { left: -7rem; top: -9rem; }
+.seasonal-banner::after { right: -7rem; bottom: -9rem; }
+.seasonal-banner-inner {
+  display: flex; justify-content: center; align-items: center;
+  gap: clamp(.65rem, 2vw, 1.3rem); padding-block: .9rem;
+}
+.seasonal-banner-symbol {
+  flex: 0 0 auto; display: grid; place-items: center; width: 2.8rem; height: 2.8rem;
+  border: 1px solid #fbe0a76b; border-radius: 50%;
+  font-size: 1.45rem; color: #ffe3a2; background: #ffffff10;
+}
+.seasonal-banner-copy { display: flex; flex-direction: column; gap: .2rem; min-width: 0; }
+.seasonal-banner-copy strong { font-size: clamp(1.15rem, 2.4vw, 1.5rem); font-weight: 850; line-height: 1.15; letter-spacing: -.025em; color: #ffe3a2; }
+.seasonal-banner-copy span { font-size: .9rem; line-height: 1.4; color: #fff9ec; }
+@media (max-width: 480px) {
+  .seasonal-banner-inner { width: min(100% - 1.5rem, 72rem); padding-block: .75rem; }
+  .seasonal-banner-symbol { width: 2.4rem; height: 2.4rem; font-size: 1.2rem; }
+  .seasonal-banner-copy span { font-size: .82rem; }
+}

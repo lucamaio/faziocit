@@ -262,3 +262,20 @@ assert.ok(songPage.includes('id="song-sort"'));
 assert.ok(songPage.includes('id="song-share"'));
 console.log('Ordinamento media e condivisione verificati.');
 await import('./live-check.mjs');
+
+
+// Festività: ricorrenza annuale, estremi inclusi e mezzanotte italiana.
+const { seasonalGreeting } = await import('../public/assets/seasonal-banner.js');
+for (const year of [2026, 2027, 2030, 2040]) {
+  const greeting = (date) => seasonalGreeting(new Date(year + date));
+  assert.equal(greeting('-12-07T22:59:59Z'), null);
+  assert.equal(greeting('-12-07T23:00:00Z').kind, 'christmas');
+  assert.equal(greeting('-12-25T10:00:00Z').title, 'Buon Natale!');
+  assert.equal(greeting('-12-31T22:59:59Z').kind, 'christmas');
+  assert.equal(greeting('-12-31T23:00:00Z').title, 'Buon Anno ' + (year + 1) + '!');
+  assert.equal(greeting('-01-01T10:00:00Z').title, 'Buon Anno ' + year + '!');
+  assert.equal(greeting('-01-06T22:59:59Z').kind, 'new-year');
+  assert.equal(greeting('-01-06T23:00:00Z'), null);
+  assert.equal(greeting('-07-01T10:00:00Z'), null);
+}
+console.log('Banner stagionali verificati: Natale, Capodanno, ricorrenza annuale e fuso italiano.');

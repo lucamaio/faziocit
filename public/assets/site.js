@@ -15,6 +15,10 @@ import {shareButton} from './share.js?v=1';
 import {findImageQuote} from './gallery-matches.js?v=1';
 import {sortMediaItems,uploadLabel} from './media-sort.js?v=1';
 
+import { installSeasonalBanner } from './seasonal-banner.js?v=1';
+
+installSeasonalBanner();
+
 const get = (id) => document.getElementById(id);
 const months = Array.from({ length: 12 }, (_, index) => {
   const name = new Intl.DateTimeFormat('it-IT', { month: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2024, index, 1)));
